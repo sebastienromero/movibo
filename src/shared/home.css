@@ -1,0 +1,27 @@
+.home-link {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  z-index: 1150;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: white;
+  color: #23313b;
+  box-shadow: 0 2px 10px rgb(16 46 54 / 16%);
+}
+
+.home-link::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H4m7-7-7 7 7 7'/%3E%3C/svg%3E");
+  -webkit-mask: var(--arrow) center / contain no-repeat;
+  mask: var(--arrow) center / contain no-repeat;
+}
+
+.home-link:hover { background: #f3f5f7; }
+.home-link:focus-visible { outline: 3px solid #2058be; outline-offset: 3px; }

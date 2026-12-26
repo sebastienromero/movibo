@@ -236,11 +236,3 @@ main {
     min-width: 20px;
     text-align: center;
 }
-
-#view-controls .home-link {
-    display: block;
-    padding: 8px;
-    color: var(--control-border);
-    font-size: 15px;
-    text-decoration: none;
-}

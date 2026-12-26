@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <link rel="stylesheet" href="/src/shared/home.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Califica tu ciclorruta en Bogotá</title>
@@ -13,6 +14,7 @@
     <script type="module" src="/src/networks/bici/main.js"></script>
 </head>
 <body>
+    <a class="home-link" href="/" lang="es" aria-label="Volver al inicio" title="Volver al inicio"></a>
     <main>
         <!-- Section Carte Existantes - Style Rate Your Track -->
         <section class="section active" id="carte-existantes">
@@ -20,10 +22,8 @@
             <div id="map-existantes"></div>
             
             <!-- Selector de vistas en la esquina superior derecha. -->
-            <div id="view-controls" style="position: fixed; right: 20px; top: 80px; background: var(--control-bg); border: none; padding: 12px 14px; border-radius: 8px; box-shadow: 0 2px 8px rgba(16, 46, 54, 0.14); z-index: 1100; width: 260px; font-size: 13px; font-weight: 600; color: var(--text-primary);">
-                <a class="home-link" href="index.html">← Regresar</a>
-                <div data-i18n="filterLabel" style="font-weight:600; font-size:12px; margin-bottom:8px; letter-spacing:0px; color:var(--control-border); text-transform:uppercase;">Ver calificaciones por criterio</div>
-                <select id="view-selector" onchange="changeView()" style="width: 100%; font-size:13px; font-weight:500; border:1px solid var(--border-color); border-radius:6px; padding:6px 10px; background:var(--input-bg); color:var(--text-primary); cursor: pointer;">
+            <div id="view-controls">
+                <select id="view-selector" aria-label="Ver calificaciones por criterio" onchange="changeView()">
                     <option value="security" selected data-i18n="criteria.security">Seguridad</option>
                     <option value="noise" data-i18n="criteria.noise">Tranquilidad</option>
                     <option value="air" data-i18n="criteria.air">Calidad del aire</option>

@@ -1693,6 +1693,14 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Initialiser le bouton et le sélecteur selon l'état showRatings
     const toggleBtn = document.getElementById('toggle-ratings-display');
     const viewSelector = document.getElementById('view-selector');
+    // Les anciens Safari dimensionnent le sélecteur selon la plus longue option.
+    if (viewSelector && !CSS.supports('field-sizing', 'content')) {
+        const syncLabel = () => {
+            viewSelector.parentElement.dataset.label = viewSelector.selectedOptions[0].textContent;
+        };
+        syncLabel();
+        viewSelector.addEventListener('change', syncLabel);
+    }
     if (toggleBtn) {
         if (showRatings) {
             toggleBtn.textContent = '🙈 Ocultar calificaciones';

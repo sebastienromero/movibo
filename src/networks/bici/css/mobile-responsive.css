@@ -24,24 +24,6 @@ body {
     overflow: hidden;
 }
 
-#view-controls {
-    top: 8px !important;
-    right: 8px !important;
-    left: auto !important;
-    width: min(190px, calc(100vw - 90px)) !important;
-    padding: 4px !important;
-}
-
-#view-controls [data-i18n="filterLabel"] {
-    display: none;
-}
-
-#view-controls select {
-    min-height: 44px;
-    padding: 6px 8px !important;
-    font-size: 16px !important;
-}
-
 /* Le formulaire s’ouvre depuis le bas et peut défiler sans cacher la carte. */
 #floating-rating-panel {
     top: auto !important;
@@ -265,19 +247,8 @@ body {
         margin: 0 auto;
     }
 
-    #view-controls {
-        top: 12px !important;
-        right: 20px !important;
-        width: 260px !important;
-        padding: 12px 14px !important;
-    }
-
-    #view-controls [data-i18n="filterLabel"] {
-        display: block;
-    }
-
     #floating-rating-panel {
-        top: 12px !important;
+        top: calc(68px + env(safe-area-inset-top)) !important;
         right: auto !important;
         bottom: auto !important;
         left: 20px !important;
@@ -285,16 +256,4 @@ body {
         max-height: calc(100dvh - 100px);
     }
 
-    #floating-panel-btn {
-        top: 12px !important;
-        right: auto !important;
-        bottom: auto !important;
-        left: 20px !important;
-    }
-
-    #floating-panel-label {
-        top: 60px !important;
-        bottom: auto !important;
-        left: 20px !important;
-    }
 }

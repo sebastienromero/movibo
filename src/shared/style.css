@@ -58,15 +58,6 @@ body {
   margin: 0;
 }
 
-/* Le lien reste au-dessus de la carte sans ajouter de hauteur à la page. */
-header {
-  position: absolute;
-  z-index: 1;
-  top: env(safe-area-inset-top);
-  left: 0;
-  padding: 8px;
-}
-
 /* Cadre principal de la carte, dimensionné pour occuper toute la fenêtre. */
 .map-container {
   height: 100%;

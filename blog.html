@@ -2,6 +2,7 @@
 <!doctype html>
 <html lang="fr">
   <head>
+    <link rel="stylesheet" href="/src/shared/home.css">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
@@ -30,27 +31,10 @@
         line-height: 1.65;
       }
 
-      header,
       main {
         width: min(100% - 32px, 720px);
         margin-inline: auto;
-      }
-
-      header {
-        padding-block: 24px;
-        border-bottom: 1px solid #d8d3c9;
-      }
-
-      .home-link {
-        color: #365b4a;
-        font-family: Arial, sans-serif;
-        font-size: 0.95rem;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 4px;
-      }
-
-      main {
-        padding-block: clamp(40px, 10vw, 88px);
+        padding-block: clamp(76px, 10vw, 88px);
       }
 
       .eyebrow,
@@ -121,9 +105,7 @@
     </style>
   </head>
   <body>
-    <header>
-      <a class="home-link" href="index.html">← Regresar</a>
-    </header>
+    <a class="home-link" href="/" lang="es" aria-label="Volver al inicio" title="Volver al inicio"></a>
 
     <main>
       <h1>Blog de ideas urbanas</h1>

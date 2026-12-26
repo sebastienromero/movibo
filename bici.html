@@ -146,13 +146,18 @@
         </section>
 
         <!-- La fiche reste au bas de l’écran, en dehors de la carte et du formulaire. -->
-        <aside id="segment-reviews" aria-label="Calificaciones del tramo" hidden>
-            <button type="button" id="close-reviews" aria-label="Cerrar calificaciones">×</button>
-            <!-- La croix reste accessible pendant le défilement. -->
-            <div id="reviews-scroll">
+        <aside id="segment-reviews" aria-label="Opiniones del tramo" hidden>
+            <div class="review-heading">
+                <button type="button" id="toggle-scores" aria-expanded="true" aria-controls="segment-averages">
+                    <span id="review-total"></span>
+                    <span id="review-count"></span>
+                    <span class="score-chevron" aria-hidden="true"></span>
+                </button>
+                <button type="button" id="close-reviews" aria-label="Cerrar opiniones">×</button>
+            </div>
+            <div id="reviews-scroll" tabindex="0">
                 <div id="segment-averages"></div>
-                <button type="button" id="toggle-comments" aria-expanded="false" aria-controls="segment-comments">Ver comentarios y sugerencias</button>
-                <div id="segment-comments" aria-live="polite" hidden></div>
+                <div id="segment-comments" aria-live="polite"></div>
             </div>
         </aside>
     </main>

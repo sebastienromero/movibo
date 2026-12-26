@@ -259,7 +259,6 @@ let portionLayers = []; // Couches visuelles des portions colorées
 let segmentAverages = {};
 let cachedSegmentAverages = null;
 let segmentAveragesRequestId = 0;
-let activeCommentsSegmentId = null;
 let commentsRequestId = 0;
 
 // === MIGRATION: Nettoyer les anciennes données incompatibles ===
@@ -418,6 +417,16 @@ function initMapExistantes() {
                 }
             });
 
+            // Le contour distingue le tronçon sélectionné des couleurs de notation.
+            for (const [id, color, width] of [['review-border', '#fff', 11], ['review-line', '#2058be', 6]]) {
+                mapExistantes.addLayer({
+                    id, type: 'line', source: 'rating-tracks',
+                    filter: ['==', ['get', '_ratingId'], ''],
+                    layout: {'line-cap': 'round', 'line-join': 'round'},
+                    paint: {'line-color': color, 'line-width': width}
+                });
+            }
+
             mapExistantes.on('click', handleMapClick);
             mapExistantes.on('mouseenter', 'rating-tracks-line', () => {
                 mapExistantes.getCanvas().style.cursor = 'pointer';
@@ -512,10 +521,9 @@ function escapeHTML(value) {
 // Rôle : Calcul et affichage des notes par critère.
 // La fiche est indépendante de la position de la piste sur la carte.
 const reviewsSheet = document.getElementById('segment-reviews');
-const commentsButton = document.getElementById('toggle-comments');
 const commentsList = document.getElementById('segment-comments');
 
-// Partager les mêmes notes entre la bulle et la fiche, sans charger les commentaires.
+// Résumé au survol.
 function segmentSummaryHTML(segmentId) {
     const averages = segmentAverages[String(segmentId)];
     if (!averages) return t('tooltipNoReviews');
@@ -535,52 +543,127 @@ function segmentSummaryHTML(segmentId) {
         ${row('tooltipInclusion', averages.moyenne_inclusion)}`;
 }
 
-// Au clic, remplacer la bulle par la fiche et repartir des notes.
-function showSegmentReviews(segmentId) {
-    closeMapPopup(); // Fermer aussi la fiche précédente.
-    activeCommentsSegmentId = String(segmentId);
-    document.getElementById('segment-averages').innerHTML = segmentSummaryHTML(segmentId);
-    reviewsSheet.hidden = false;
-    document.getElementById('reviews-scroll').scrollTop = 0; // Repartir des notes.
+const scoresButton = document.getElementById('toggle-scores');
+const scoresList = document.getElementById('segment-averages');
+const reviewTotal = document.getElementById('review-total');
+const reviewCount = document.getElementById('review-count');
+const reviewScroll = document.getElementById('reviews-scroll');
+const formatScore = new Intl.NumberFormat('es-CO', {maximumFractionDigits: 1});
+const formatDate = new Intl.DateTimeFormat('es-CO', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Bogota'
+});
+
+function showScores(visible) {
+    scoresList.hidden = !visible;
+    scoresButton.setAttribute('aria-expanded', String(visible));
+    reviewScroll.scrollTop = 0;
 }
 
-// Replier la liste et ignorer une réponse tardive de la piste précédente.
+function renderScores(averages) {
+    const total = averages.moyenne_generale;
+    reviewTotal.textContent = total == null ? 'Sin nota' : formatScore.format(total);
+    if (total != null) {
+        const scale = document.createElement('small');
+        scale.textContent = ' / 5';
+        reviewTotal.append(scale);
+    }
+    const count = Number(averages.nombre_avis);
+    reviewCount.textContent = count + (count === 1 ? ' opinión' : ' opiniones');
+    scoresList.replaceChildren();
+    for (const key of ['security', 'noise', 'air', 'flow', 'inclusion']) {
+        const value = averages['moyenne_' + key];
+        const row = document.createElement('div');
+        row.className = 'score-line';
+        const label = document.createElement('span');
+        label.textContent = t('criteria.' + key);
+        const bar = document.createElement('span');
+        bar.className = 'score-track';
+        bar.style.setProperty('--score', (value ?? 0) * 20 + '%');
+        const number = document.createElement('b');
+        number.textContent = value == null ? '—' : formatScore.format(value);
+        row.append(label, bar, number);
+        scoresList.append(row);
+    }
+    showScores(total != null);
+}
+
+function renderComments(comments) {
+    commentsList.replaceChildren();
+    const heading = document.createElement('h3');
+    heading.textContent = comments.length ? 'Comentarios · ' + comments.length : 'Sin comentarios todavía';
+    commentsList.append(heading);
+    for (const item of comments) {
+        const article = document.createElement('article');
+        const date = new Date(item.created_at);
+        if (item.created_at && Number.isFinite(date.getTime())) {
+            const time = document.createElement('time');
+            time.dateTime = date.toISOString();
+            time.textContent = formatDate.format(date);
+            article.append(time);
+        }
+        const text = document.createElement('p');
+        text.textContent = item.comment;
+        article.append(text);
+        commentsList.append(article);
+    }
+}
+
+function highlightReview(segmentId) {
+    for (const layer of ['review-border', 'review-line']) {
+        if (mapExistantes?.getLayer(layer)) {
+            mapExistantes.setFilter(layer, ['==', ['get', '_ratingId'], String(segmentId)]);
+        }
+    }
+}
+
+async function showSegmentReviews(segmentId, point) {
+
+    closeMapPopup();
+    highlightReview(segmentId);
+    const averages = segmentAverages[String(segmentId)];
+    reviewsSheet.hidden = false;
+    reviewScroll.scrollTop = 0;
+    if (point && window.matchMedia('(max-width: 699px)').matches) {
+        const visibleHeight = window.innerHeight * 0.41;
+        if (point.y > visibleHeight - 24) {
+            mapExistantes.panBy([0, point.y - visibleHeight * 0.6], {duration: 280});
+        }
+    }
+    scoresButton.disabled = !averages || averages.moyenne_generale == null;
+    if (!averages) {
+        reviewTotal.textContent = 'Sin opiniones';
+        reviewCount.textContent = '';
+        showScores(false);
+        commentsList.textContent = t('tooltipNoReviews');
+        return;
+    }
+    renderScores(averages);
+    const requestId = ++commentsRequestId;
+    commentsList.textContent = 'Cargando comentarios…';
+    try {
+        const comments = await getApprovedSegmentComments(segmentId);
+        if (requestId === commentsRequestId) renderComments(comments);
+    } catch {
+        if (requestId !== commentsRequestId) return;
+        const retry = document.createElement('button');
+        retry.textContent = 'Reintentar';
+        retry.onclick = () => showSegmentReviews(segmentId);
+        commentsList.replaceChildren(t('commentsLoadError') + ' ', retry);
+    }
+}
+
 function closeSegmentReviews() {
+    if (!reviewsSheet.hidden) highlightReview('');
     reviewsSheet.hidden = true;
-    activeCommentsSegmentId = null;
     commentsRequestId++;
     commentsList.replaceChildren();
-    setCommentsVisible(false);
 }
 
-// Le texte et l’état annoncé aux lecteurs d’écran suivent la liste.
-function setCommentsVisible(visible) {
-    commentsList.hidden = !visible;
-    commentsButton.setAttribute('aria-expanded', String(visible));
-    commentsButton.textContent = visible ? 'Ocultar comentarios' : 'Ver comentarios y sugerencias';
-}
-
-// Fermer la fiche avec la croix ou juste avant d’ouvrir le panneau de notation.
+scoresButton.addEventListener('click', () => showScores(scoresList.hidden));
 document.getElementById('close-reviews').addEventListener('click', closeSegmentReviews);
 document.getElementById('floating-panel-btn').addEventListener('click', closeMapPopup);
-
-// Charger les commentaires au premier dépliage de cette fiche seulement.
-commentsButton.addEventListener('click', async () => {
-    setCommentsVisible(commentsList.hidden);
-    if (commentsList.hidden || commentsList.hasChildNodes()) return;
-    const requestId = ++commentsRequestId;
-    commentsList.textContent = t('commentsLoading');
-    try {
-        const comments = await getApprovedSegmentComments(activeCommentsSegmentId);
-        if (requestId !== commentsRequestId) return; // La fiche a changé ou a été fermée.
-        // Afficher les textes des cyclistes sans interpréter leur code HTML.
-        commentsList.innerHTML = comments.length
-            ? '<ul>' + comments.map(item => `<li>${escapeHTML(item.comment)}</li>`).join('') + '</ul>'
-            : t('noApprovedComments');
-    } catch (error) {
-        if (requestId !== commentsRequestId) return; // Ne pas remplacer les avis d’une autre piste.
-        commentsList.textContent = t('commentsLoadError');
-    }
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !reviewsSheet.hidden) closeSegmentReviews();
 });
 
 function setBaseTracksNeutral() {
@@ -930,7 +1013,7 @@ function handleMapClick(e) {
         const reviewsEnabled = canReadTrackReviews(); // Ne pas élargir la cible pendant la notation.
         const clickedTrack = findTrackAtClick(e, reviewsEnabled);
         if (clickedTrack) {
-            if (reviewsEnabled) showSegmentReviews(clickedTrack.properties._ratingId);
+            if (reviewsEnabled) showSegmentReviews(clickedTrack.properties._ratingId, e.point);
             return;
         }
         closeMapPopup();

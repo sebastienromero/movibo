@@ -141,93 +141,92 @@ html.dark-mode .segment-tooltip em {
     }
 }
 
-/* La fiche couvre la largeur de l’écran, y compris au bord de la carte. */
+/* Résumé au survol sur ordinateur. */
+.review-score { display: flex; justify-content: space-between; gap: 12px; }
+.review-count { margin-bottom: 6px; }
+
+/* La note et la fermeture restent visibles quand les avis défilent. */
 #segment-reviews {
     position: fixed;
-    inset: auto 0 0;
-    z-index: 1400; /* Passer devant le bouton flottant de notation. */
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1400;
+    border-radius: 20px 20px 0 0;
     background: var(--bg-secondary);
     color: var(--text-primary);
-    border-radius: 16px 16px 0 0;
-    box-shadow: 0 -4px 20px rgb(37 99 235 / 14%), inset 0 2px var(--control-border);
-    --review-accent: #1d4ed8;
-    font-size: 16px;
-    line-height: 1.4;
+    box-shadow: 0 -3px 24px #102e3621;
+    --accent: #2058be;
+    font: 16px/1.45 'DM Sans', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
 }
-
-/* Inclure les marges dans la limite de hauteur, même en mode paysage. */
-#reviews-scroll {
-    max-height: 50dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    overflow-wrap: anywhere; /* Couper les liens très longs sans élargir la fiche. */
-    padding: 14px 52px calc(8px + env(safe-area-inset-bottom)) 16px; /* Garder la croix accessible. */
-    max-width: 640px; /* Rapprocher les notes des libellés sur grand écran. */
-    margin: auto;
+html.dark-mode #segment-reviews { --accent: #93c5fd; }
+.review-heading, #toggle-scores {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
-
-/* Garder une cible confortable pour les deux commandes. */
+.review-heading { padding: 6px 8px 4px 18px; }
 #segment-reviews button {
-    min-height: 44px;
-    background: transparent;
-    border: 0;
+    background: none;
     color: inherit;
+    border: 0;
     font: inherit;
+    min-height: 44px;
     cursor: pointer;
 }
-
-/* La croix reste en place pendant la lecture des commentaires. */
-#segment-reviews #close-reviews {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    width: 44px;
-    font-size: 28px;
+#segment-reviews button:disabled { cursor: default; }
+#toggle-scores { flex: 1; text-align: left; }
+#review-total { font-size: 25px; font-weight: 600; letter-spacing: -.5px; }
+#review-total small, #review-count { color: var(--text-secondary); font-size: 15px; font-weight: 500; }
+.score-chevron {
+    width: 9px;
+    height: 9px;
+    border: solid var(--text-secondary);
+    border-width: 2px 2px 0 0;
+    transform: rotate(-45deg);
+    margin: 4px 6px 0 auto;
 }
-
-/* Reprendre le bleu des contrôles avec un contraste adapté au mode sombre. */
-html.dark-mode #segment-reviews { --review-accent: #93c5fd; }
-
-/* Faire ressortir la moyenne générale. */
-#segment-averages strong {
-    color: var(--review-accent);
-    font-size: 19px;
+#toggle-scores[aria-expanded=false] .score-chevron { transform: rotate(135deg); margin-top: -4px; }
+#toggle-scores:disabled .score-chevron { display: none; }
+#segment-reviews #close-reviews { width: 44px; font-size: 26px; }
+#reviews-scroll {
+    max-height: calc(59vh - 54px);
+    max-height: calc(59dvh - 54px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 18px calc(16px + env(safe-area-inset-bottom));
 }
-
-.review-count {
-    color: var(--text-secondary);
-    margin-bottom: 6px;
+.score-line {
+    display: grid;
+    grid-template-columns: 43% 1fr 32px;
+    align-items: center;
+    gap: 8px;
+    min-height: 26px;
+    font-size: 14px;
 }
-
-/* Aligner les notes et garder chaque résultat sur une seule ligne. */
-.review-score {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 3px 0;
+.score-line b { text-align: right; font-weight: 600; }
+.score-track { background: var(--border-color); border-radius: 4px; }
+.score-track::before {
+    content: '';
+    display: block;
+    width: var(--score);
+    height: 6px;
+    border-radius: inherit;
+    background: var(--accent);
+}
+#segment-comments { overflow-wrap: anywhere; }
+#segment-averages:not([hidden]) + #segment-comments {
+    margin-top: 12px;
     border-top: 1px solid var(--border-color);
+    padding-top: 12px;
 }
-
-.review-score b {
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums; /* Donner la même largeur à tous les chiffres. */
+#segment-comments h3 { font-size: 15px; font-weight: 600; }
+#segment-comments article { padding-top: 10px; }
+#segment-comments article + article { border-top: 1px solid var(--border-color); margin-top: 14px; }
+#segment-comments time { color: var(--text-secondary); font-size: 13px; }
+#segment-comments p { margin: 3px 0 0; white-space: pre-wrap; line-height: 1.5; }
+#segment-comments button { color: var(--accent); text-decoration: underline; }
+@media (min-width: 700px) {
+    #segment-reviews { left: 18px; bottom: 18px; width: 380px; border-radius: 18px; }
 }
-
-/* Le bouton déplie les avis sur place et ressemble à un lien. */
-#segment-reviews #toggle-comments {
-    color: var(--review-accent);
-    font-weight: 600;
-    text-underline-offset: 3px;
-    text-decoration: underline;
-    text-align: left;
-}
-
-/* Distinguer chaque commentaire sans ajouter de puce. */
-#segment-comments ul { list-style: none; }
-#segment-comments li {
-    padding: 8px 12px;
-    border-left: 3px solid var(--control-border);
-    background: var(--bg-tertiary);
-    border-radius: 4px;
-}
-#segment-comments li + li { margin-top: 12px; }

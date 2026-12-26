@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "preview": "wrangler dev --config local.json --local --ip 127.0.0.1 --port 8796"
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Movibo · Moderación</title>
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<header><strong>Movibo <span>/</span> Moderación</strong><button id="refresh">Actualizar</button><a id="logout" href="/cdn-cgi/access/logout">Salir</a></header>
+<main>
+<section id="map" aria-label="Ciclorrutas">
+<div id="legend"><span>Seleccionada</span><span>Pendiente</span><span>Aprobada</span></div>
+</section>
+<aside>
+<nav aria-label="Estado"><button id="pending">Pendientes</button><button id="approved">Aprobadas</button><button id="rejected">Rechazadas</button></nav>
+<div id="notice" role="status"></div>
+<div id="detail" hidden>
+<div class="line"><button id="back" aria-label="Anterior">←</button><select id="queue" aria-label="Seleccionar aporte"></select><button id="next" aria-label="Siguiente">→</button></div>
+<div id="info"></div>
+<blockquote id="comment"></blockquote>
+<table><thead><tr><th>Criterio</th><th>Nueva</th><th>Actual</th><th>Al aprobar</th></tr></thead><tbody></tbody></table>
+<p>Promedio de aportes aprobados que comparten algún tramo. Cada aporte cuenta una vez por criterio.</p>
+<details><summary></summary><div id="history"></div></details>
+</div>
+<footer><button id="reject">Rechazar</button><button id="approve">Aprobar</button><button id="undo" hidden>Deshacer</button></footer>
+</aside>
+</main>
+</body></html>

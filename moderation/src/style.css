@@ -1,0 +1,42 @@
+*{box-sizing:border-box}
+body{margin:0;color:#18323c;background:white;font:15px/1.45 system-ui,sans-serif}
+header,nav,footer,.line,#legend{display:flex;align-items:center;gap:8px}
+header{height:60px;background:#102e36;color:white;padding:0 20px;gap:14px}
+header strong{margin-right:auto;font-size:17px}
+header span{color:#66d4bd}
+header a{color:white}
+main{display:grid;grid-template-columns:1fr min(445px,47%);height:calc(100vh - 60px);height:calc(100dvh - 60px)}
+#map{position:relative;min-width:0;background:#e8eff0}
+#legend{position:absolute;z-index:2;top:10px;left:10px;padding:8px;background:white;border-radius:8px;font:12px system-ui;box-shadow:0 2px 9px #102e3626}
+#legend span:before{display:inline-block;content:'';width:11px;height:5px;border-radius:3px;background:#672fc6;margin:0 4px 2px 0}
+#legend span:nth-child(2):before{background:#e87809}
+#legend span:last-child:before{background:#12845d}
+aside{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+button,select{cursor:pointer;border:1px solid #d5dfe1;background:white;color:#18323c;font:inherit;border-radius:8px;padding:8px;min-height:42px}
+button:hover{border-color:#168874}
+button:disabled{opacity:.55}
+nav button,footer button,select{flex:1;min-width:0;font-size:13px;font-weight:600}
+[aria-pressed=true]{background:#e1f4ef;border-color:#228473;color:#09644e}
+#info,p,#history small{font-size:13px;color:#516673;margin-top:12px}
+blockquote,#history article{margin:12px 0;background:#f3f6f7;padding:14px;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap}
+blockquote{border-left:4px solid #672fc6;font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:right;border-bottom:1px solid #e4eaec;padding:9px 3px}
+th{font-size:12px;color:#536871}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(2){font-weight:700;color:#672fc6}
+summary{cursor:pointer;font-weight:600}
+footer{margin-top:auto;position:sticky;bottom:-16px;background:white;padding:10px 0}
+#approve{background:#086851;color:white}
+#reject{color:#ad352f}
+#notice:empty{display:none}
+@media(max-width:740px){
+ header{height:48px;padding:0 10px;font-size:12px;gap:8px}
+ header strong{font-size:14px}
+ header button{min-height:34px}
+ main{grid-template-columns:100%;grid-template-rows:34% 66%;height:calc(100vh - 48px);height:calc(100dvh - 48px)}
+ aside{padding:10px}
+ footer{bottom:-10px}
+ nav button{padding:4px;font-size:12px}
+ #legend{font-size:10px}
+}

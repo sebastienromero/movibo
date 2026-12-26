@@ -1,0 +1,300 @@
+/* Rôle : adapter la carte et ses commandes aux téléphones, puis aux grands écrans. */
+
+/* La mise en page de base vise d’abord les petits écrans. */
+html,
+body {
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+}
+
+#floating-panel-btn,
+#close-floating-panel,
+#floating-rating-panel .btn,
+.maplibregl-ctrl-group button {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+/* La carte reste visible sous les commandes et les panneaux mobiles. */
+#carte-existantes,
+#carte-existantes.active {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+#view-controls {
+    top: 8px !important;
+    right: 8px !important;
+    left: auto !important;
+    width: min(190px, calc(100vw - 90px)) !important;
+    padding: 4px !important;
+}
+
+#view-controls [data-i18n="filterLabel"] {
+    display: none;
+}
+
+#view-controls select {
+    min-height: 44px;
+    padding: 6px 8px !important;
+    font-size: 16px !important;
+}
+
+/* Le formulaire s’ouvre depuis le bas et peut défiler sans cacher la carte. */
+#floating-rating-panel {
+    top: auto !important;
+    right: 8px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    left: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: min(62dvh, 560px); /* Garder la hauteur initiale avant le premier geste. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(0) !important;
+}
+/* Sur téléphone, le titre reste entier et seul le formulaire défile. */
+@media (max-width: 768px) {
+    #floating-rating-panel.resized:not(.route-planning) { max-height: 85dvh; }
+    #floating-rating-panel .rating-heading { flex-shrink: 0; }
+    #floating-rating-panel:not(.route-planning) #rating-content {
+        display: block;
+        height: var(--content-height, auto); /* Hauteur naturelle avant le premier geste. */
+        overflow-y: auto;
+    }
+}
+#floating-panel-btn {
+    top: auto !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    left: 12px !important;
+    width: 48px !important;
+    height: 48px !important;
+}
+
+#floating-panel-label {
+    top: auto !important;
+    bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+    left: 12px !important;
+}
+
+#close-floating-panel {
+    flex: 0 0 44px;
+}
+
+#floating-rating-panel input[type="checkbox"] {
+    width: 44px;
+    height: 44px;
+}
+
+#floating-rating-panel input[type="range"] {
+    height: 44px !important;
+    margin: 4px 0 !important;
+    touch-action: none;
+}
+
+/* Les boutons d’aide et de fermeture restent faciles à toucher. */
+.criterion-help-button,
+#close-criteria-help {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    border: 1px solid var(--control-border);
+    border-radius: 50%;
+    background: var(--control-bg);
+    color: var(--control-border);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* La bulle est centrée et le fond capte le toucher extérieur. */
+.criteria-help-overlay[hidden] {
+    display: none;
+}
+
+.criteria-help-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.4);
+}
+
+.criteria-help-popup {
+    box-sizing: border-box;
+    width: min(320px, 100%);
+    padding: 12px;
+    border: 1px solid var(--control-border);
+    border-radius: 10px;
+    background: var(--panel-bg);
+    color: var(--text-primary);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.criteria-help-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.criteria-help-heading h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.criteria-help-popup p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+#floating-rating-panel.route-planning {
+    max-height: none;
+    overflow: visible;
+    padding: 4px 8px !important;
+}
+
+/* Pendant le tracé, on garde la fermeture sans afficher le grand titre. */
+#floating-rating-panel.route-planning .rating-heading {
+    margin-bottom: 0 !important;
+}
+
+#floating-rating-panel.route-planning .rating-heading h4 {
+    display: none;
+}
+
+#floating-rating-panel.route-planning #route-step-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 0 !important;
+}
+
+#floating-rating-panel.route-planning #route-distance-container,
+#floating-rating-panel.route-planning #route-step-instruction {
+    grid-column: 1 / -1;
+}
+
+#floating-rating-panel.route-planning #route-distance-container {
+    display: none;
+    font-size: 12px;
+    line-height: 1;
+}
+
+#floating-rating-panel.route-planning #rating-content > div:nth-child(n+2) {
+    display: none !important;
+}
+
+#route-step-instruction,
+#continue-to-rating {
+    display: none;
+}
+
+#floating-rating-panel.route-planning #route-step-instruction {
+    display: block;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.2;
+}
+
+#floating-rating-panel.route-planning #continue-to-rating {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    border: 0;
+    border-radius: 6px;
+    background: var(--control-border);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#floating-rating-panel.route-planning #clear-route-points {
+    margin-top: 0;
+}
+
+/* Le bouton reste assez grand pour être facilement touché. */
+#clear-route-points {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 4px;
+    border: 1px solid var(--control-border);
+    border-radius: 6px;
+    background: var(--control-bg);
+    color: var(--control-border);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#rating-comment {
+    height: 80px !important;
+    min-height: 80px !important;
+    font-size: 16px !important;
+}
+
+#comment-guidance {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+#floating-rating-panel .btn {
+    padding: 8px !important;
+    font-size: 14px !important;
+}
+
+#floating-rating-panel #rating-content > div:last-child {
+    gap: 8px !important;
+}
+
+/* Les grands écrans retrouvent les panneaux latéraux et l’espacement initial. */
+@media (min-width: 769px) {
+    main {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    #view-controls {
+        top: 12px !important;
+        right: 20px !important;
+        width: 260px !important;
+        padding: 12px 14px !important;
+    }
+
+    #view-controls [data-i18n="filterLabel"] {
+        display: block;
+    }
+
+    #floating-rating-panel {
+        top: 12px !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: 20px !important;
+        width: 300px !important;
+        max-height: calc(100dvh - 100px);
+    }
+
+    #floating-panel-btn {
+        top: 12px !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: 20px !important;
+    }
+
+    #floating-panel-label {
+        top: 60px !important;
+        bottom: auto !important;
+        left: 20px !important;
+    }
+}

@@ -1,0 +1,246 @@
+/* Rôle : styles généraux et variables visuelles de l’onglet. */
+/* ===== CONFIGURATION MODIFIABLE ===== */
+/* Hauteur de la carte (en px) */
+:root {
+    --map-height: 600px;
+    --tooltip-width: 400px;
+    /* Couleurs mode clair */
+    --bg-primary: #fafafa;
+    --bg-secondary: white;
+    --bg-tertiary: #f8fafc;
+    --text-primary: #333;
+    --text-secondary: #666;
+    --border-color: #e2e8f0;
+    --control-bg: rgba(255,255,255,0.97);
+    --control-border: #2563eb;
+    --panel-bg: rgba(255,255,255,0.98);
+    --input-bg: white;
+    --input-border: #2563eb;
+    --hover-bg: #f0f9ff;
+}
+
+html.dark-mode {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #1e293b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --border-color: #334155;
+    --control-bg: rgba(30, 41, 59, 0.95);
+    --control-border: #3b82f6;
+    --panel-bg: rgba(30, 41, 59, 0.98);
+    --input-bg: #0f172a;
+    --input-border: #3b82f6;
+    --hover-bg: #1e3a8a;
+}
+
+/* Styles spécifiques pour le mode nuit */
+html.dark-mode .rating-instruction {
+    background: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+html.dark-mode .rating-value {
+    background: #1e3a8a !important;
+    color: #e0f2fe !important;
+}
+
+html.dark-mode .rating-comment::placeholder {
+    color: #ffffff !important;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Empêcher le rechargement quand on tire la page vers le bas, même depuis un panneau. */
+html {
+    overscroll-behavior-y: none;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    transition: background-color 0.3s, color 0.3s;
+    overflow-x: hidden;
+}
+
+main {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.section {
+    display: none;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: background-color 0.3s;
+}
+
+.section.active {
+    display: block;
+}
+
+/* Section carte-existantes en plein écran */
+#carte-existantes {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    z-index: 1;
+    background: transparent;
+}
+
+#carte-existantes.active {
+    display: block;
+}
+
+/* La carte occupe tout l'écran sans bandeau supérieur. */
+#carte-existantes #map-existantes {
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+
+
+/* Styles pour le système de notation */
+.rating-panel {
+    position: absolute;
+    top: 80px;
+    left: 20px;
+    z-index: 1200;
+    background: rgba(255,255,255,0.98);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    width: 300px;
+    font-family: 'DM Sans', sans-serif;
+    opacity: 0;
+    transform: translateX(-60px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+.rating-panel.show {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+.rating-panel h4 {
+    margin: 0 0 15px 0;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.rating-criteria {
+    margin-bottom: 15px;
+}
+
+.rating-criteria label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.rating-slider {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: #d1d5db;
+    outline: none;
+    margin: 4px 0;
+    cursor: pointer;
+}
+
+/* Supprimer les contours d'interaction natifs de la carte */
+.maplibregl-canvas:focus,
+.maplibregl-ctrl button:focus {
+    outline: none !important;
+}
+
+.rating-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #1976d2;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.rating-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #1976d2;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+/* Styles pour les tooltips personnalisés */
+.custom-tooltip {
+    background: white !important;
+    border: 2px solid #2563eb !important;
+    border-radius: 8px !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+    max-width: 300px !important;
+}
+
+.custom-tooltip::before {
+    border-top-color: #2563eb !important;
+}
+
+.rating-value {
+    display: inline-block;
+    background: var(--bg-tertiary);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+}
+
+#view-controls .home-link {
+    display: block;
+    padding: 8px;
+    color: var(--control-border);
+    font-size: 15px;
+    text-decoration: none;
+}

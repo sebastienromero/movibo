@@ -1,0 +1,296 @@
+/* Rôle : styles des champs et du panneau de notation. */
+.rating-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn.primary {
+    background: #2563eb;
+    color: white;
+}
+
+.btn.primary:hover {
+    background: #1d4ed8;
+}
+
+.btn.secondary {
+    background: var(--text-secondary);
+    color: var(--text-primary);
+}
+
+.btn.secondary:hover {
+    background: var(--hover-bg);
+}
+
+.rating-info {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 10px;
+    padding: 8px;
+    background: var(--bg-tertiary);
+    border-radius: 6px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Styles pour les boîtes d'info dans les sections */
+
+.floating-panel-btn {
+    width: 50px;
+    height: 50px;
+    background: white;
+    border: 2px solid #2563eb;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: all 0.2s;
+}
+
+.floating-panel-btn:hover {
+    background: var(--hover-bg);
+    transform: scale(1.05);
+}
+
+.floating-panel-btn span {
+    width: 24px;
+    height: 3px;
+    background: var(--control-border);
+    border-radius: 2px;
+    transition: all 0.3s;
+}
+
+.floating-panel-label {
+    position: absolute;
+    left: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--control-bg);
+    padding: 8px 12px;
+    border: 2px solid var(--control-border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--control-border);
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.floating-panel-btn:hover + .floating-panel-label {
+    opacity: 1;
+}
+
+.floating-panel-content {
+    position: absolute;
+    top: 0;
+    left: 70px;
+    background: var(--panel-bg);
+    border: 2px solid var(--control-border);
+    border-radius: 12px;
+    padding: 20px;
+    width: 320px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    display: none;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.floating-panel-content.show {
+    display: block;
+}
+
+.floating-panel-content h4 {
+    margin: 0 0 20px 0;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Bouton croix de fermeture du panneau */
+#close-floating-panel:hover {
+    background: var(--hover-bg) !important;
+    transform: scale(1.05);
+}
+
+#close-floating-panel span {
+    transition: all 0.2s;
+}
+
+.view-selector {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    background: linear-gradient(135deg, var(--control-bg) 0%, var(--control-bg) 100%);
+    border: 2px solid var(--control-border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-family: 'DM Sans', sans-serif;
+}
+
+.view-selector label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.view-selector select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--control-border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.view-selector select:hover {
+    border-color: var(--control-border);
+    background: var(--bg-tertiary);
+}
+
+.view-selector select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Curseur pour le mode tracé */
+#map-existantes.drawing-mode .maplibregl-canvas-container {
+    cursor: crosshair !important;
+}
+
+/* Marker personnalisé pour les points de l'itinéraire */
+.rating-route-marker {
+    display: block;
+    background: white;
+    border: 3px solid #2563eb;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.rating-route-marker:hover {
+    background: #fee2e2;
+    border-color: #dc2626;
+    transform: scale(1.2);
+}
+
+/* Contrôles MapLibre assortis à MOVIBO */
+:root {
+    --taille-boutons: 40px;
+    --position-droite: 13px;
+    --position-bas: 0px;
+    --espace-entre-groupes: 12px;
+}
+
+.maplibregl-map .maplibregl-ctrl-bottom-right {
+    right: var(--position-droite);
+    bottom: calc(var(--position-bas) + env(safe-area-inset-bottom));
+}
+
+.maplibregl-map .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+    margin: 0 0 var(--espace-entre-groupes);
+}
+
+.maplibregl-ctrl-group {
+    overflow: hidden;
+    border: 1px solid var(--control-border) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12) !important;
+    background: var(--control-bg) !important;
+}
+
+.maplibregl-ctrl-group button {
+    width: var(--taille-boutons);
+    height: var(--taille-boutons);
+    background-color: var(--control-bg);
+}
+
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-icon {
+    background-size: 100% 100%;
+}
+
+/* Appliquer DM Sans à tous les éléments de la carte */
+#map-existantes,
+.maplibregl-ctrl,
+.maplibregl-popup-content,
+#view-controls,
+#view-controls *,
+#floating-rating-panel,
+#floating-rating-panel *,
+#floating-panel-btn,
+#floating-panel-label {
+    font-family: 'DM Sans', sans-serif !important;
+    color: var(--text-primary) !important;
+}
+
+.maplibregl-ctrl {
+    font-size: 14px !important;
+}
+
+/* Harmoniser les labels et inputs du panneau */
+#floating-rating-panel label {
+    font-weight: 500;
+    color: var(--text-primary) !important;
+    font-size: 14px !important;
+}
+
+#floating-rating-panel h4 {
+    color: var(--text-primary) !important;
+    font-size: 16px !important;
+}
+
+#floating-rating-panel .rating-value {
+    background: var(--bg-tertiary);
+    color: var(--text-primary) !important;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 13px !important;
+}
+
+#floating-rating-panel input[type="range"] {
+    margin-top: 4px;
+}
+
+/* Sur grand écran et pendant le tracé, garder la disposition existante. */
+#rating-handle { display: none; }
+#rating-content { display: contents; }
+
+@media (max-width: 768px) {
+    /* La zone à saisir est plus grande que le trait visible. */
+    #floating-rating-panel:not(.route-planning) #rating-handle {
+        display: block;
+        flex: 0 0 44px; /* Garder 44 px même quand le panneau est réduit. */
+        background: linear-gradient(var(--text-secondary), var(--text-secondary)) center / 44px 4px no-repeat;
+        touch-action: none; /* Le doigt déplace la poignée sans faire défiler la page. */
+        cursor: ns-resize;
+        user-select: none;
+    }
+}

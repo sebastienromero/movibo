@@ -1,0 +1,160 @@
+<!-- Rôle : page autonome de notation des pistes cyclables de Bogotá. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Califica tu ciclorruta en Bogotá</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="/data/bici-segments.js"></script>
+    <script type="module" src="/src/networks/bici/main.js"></script>
+</head>
+<body>
+    <main>
+        <!-- Section Carte Existantes - Style Rate Your Track -->
+        <section class="section active" id="carte-existantes">
+            <!-- Carte plein écran -->
+            <div id="map-existantes"></div>
+            
+            <!-- Selector de vistas en la esquina superior derecha. -->
+            <div id="view-controls" style="position: fixed; right: 20px; top: 80px; background: var(--control-bg); border: 2px solid var(--control-border); padding: 12px 14px; border-radius: 8px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); z-index: 1100; width: 260px; font-size: 13px; font-weight: 600; color: var(--text-primary);">
+                <a class="home-link" href="index.html">← Regresar</a>
+                <div data-i18n="filterLabel" style="font-weight:600; font-size:12px; margin-bottom:8px; letter-spacing:0px; color:var(--control-border); text-transform:uppercase;">Ver calificaciones por criterio</div>
+                <select id="view-selector" onchange="changeView()" style="width: 100%; font-size:13px; font-weight:500; border:1px solid var(--control-border); border-radius:6px; padding:6px 10px; background:var(--input-bg); color:var(--text-primary); cursor: pointer;">
+                    <option value="security" selected data-i18n="criteria.security">Seguridad</option>
+                    <option value="noise" data-i18n="criteria.noise">Tranquilidad</option>
+                    <option value="air" data-i18n="criteria.air">Calidad del aire</option>
+                    <option value="flow" data-i18n="criteria.flow">Fluidez del recorrido</option>
+                    <option value="inclusion" data-i18n="criteria.inclusion">Accesibilidad</option>
+                    <option value="global" data-i18n="criteria.global">Promedio general</option>
+                    <option value="neutre" data-i18n="neutralView">Vista sin calificaciones</option>
+                </select>
+            </div>
+            
+            <!-- Bouton flottant pour rouvrir le panneau -->
+            <button id="floating-panel-btn" aria-label="Abrir el formulario de calificación" title="Abrir el formulario de calificación" style="display:flex; position:fixed; top:80px; left:20px; z-index:1300; background:var(--control-border); border:none; border-radius:50%; width:44px; height:44px; box-shadow:0 2px 8px rgba(37,99,235,0.18); cursor:pointer; align-items:center; justify-content:center;">
+                <svg viewBox="0 0 32 32" width="28" height="28"><rect y="6" width="32" height="4" rx="2" fill="#fff"/><rect y="14" width="32" height="4" rx="2" fill="#fff"/><rect y="22" width="32" height="4" rx="2" fill="#fff"/></svg>
+            </button>
+            <div id="floating-panel-label" data-i18n="rateLabel" style="display:block; position:fixed; top:128px; left:20px; z-index:1300; background:var(--control-bg); color:var(--control-border); font-weight:bold; font-size:15px; padding:4px 12px; border-radius:8px; box-shadow:0 2px 8px rgba(37,99,235,0.10);">Calificar tu recorrido</div>
+            
+            <!-- Panneau de notation flottant (Hamburger) - Masqué par défaut -->
+            <div id="floating-rating-panel" style="display:none; position:fixed; top:80px; left:20px; z-index:1202; background:var(--panel-bg); border-radius:8px; padding:8px; width:260px; box-shadow:0 2px 8px rgba(0,0,0,0.15); font-family:'DM Sans',sans-serif; opacity:0; transform:translateX(-280px); transition:opacity 0.23s cubic-bezier(.25,0.46,0.45,0.94), transform 0.23s cubic-bezier(.25,0.46,0.45,0.94); pointer-events:none; flex-direction:column;">
+                <!-- La poignée et le titre restent visibles pendant le défilement. -->
+                <span id="rating-handle" aria-hidden="true"></span>
+                <div class="rating-heading" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                    <h4 data-i18n="ratingPanelTitle" style="margin:0; color:#1e40af; font-size:0.9rem; font-weight:600;">Califica tu ciclorruta 🚴</h4>
+                    <button id="close-floating-panel" data-i18n-title="hidePanel" style="background:none; border:none; cursor:pointer; padding:0; outline:none;" title="Cerrar el panel">
+                        <svg viewBox="0 0 32 32" width="28" height="28"><rect y="6" width="32" height="4" rx="2" fill="#2563eb"/><rect y="14" width="32" height="4" rx="2" fill="#2563eb"/><rect y="22" width="32" height="4" rx="2" fill="#2563eb"/></svg>
+                    </button>
+                </div>
+                
+                <!-- Seule cette partie défile quand on réduit le panneau. -->
+                <section id="rating-content">
+                <div id="route-step-controls" style="font-size:11px; margin-bottom:8px;">
+                    <span id="route-distance-container">📍 <span id="route-distance">0 km</span></span>
+                    <p id="route-step-instruction" data-i18n="routePlanningInstruction">Toca el mapa para trazar el tramo que quieres calificar y pulsa "Calificar".</p>
+                    <button id="clear-route-points" type="button" onclick="clearCurrentRoute()">Borrar trazado</button>
+                    <button id="continue-to-rating" type="button" data-i18n="continueToRating">Calificar</button>
+                </div>
+                
+                <!-- Comentario del usuario. -->
+                <div style="margin-bottom:10px;">
+                    <label data-i18n="commentLabel" style="display:block; font-size:12px; margin-bottom:4px; font-weight:700; color:#2563eb;">💬 Cuéntanos tu experiencia</label>
+                    <small id="comment-guidance" data-i18n="commentGuidance">Comparte tu experiencia en esta ciclorruta (puntos positivos, puntos negativos, sugerencias de mejora).</small>
+                    <textarea id="rating-comment" data-i18n-placeholder="commentPlaceholder" placeholder="Escribe tu comentario aquí..." maxlength="500" style="width:100%; height:60px; padding:8px; border:2px solid #2563eb; border-radius:6px; font-family:'DM Sans',sans-serif; font-size:11px; background:var(--input-bg); color:var(--text-primary); resize:vertical; min-height:60px; max-height:120px;" class="rating-comment"></textarea>
+                    <small data-i18n="commentLimit" style="font-size:10px; color:var(--text-secondary);">Máximo: 500 caracteres.</small>
+                </div>
+                
+                <!-- Critères de notation (avec cases à cocher pour activer) -->
+                <div style="margin-top:8px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+                        <label style="display:flex; align-items:center; font-size:11px; font-weight:600; flex:1;">
+                            <span data-i18n="criteria.security">Seguridad</span> <span id="security-value" class="rating-value" style="background:#e0f2fe; padding:1px 4px; border-radius:3px; font-weight:600; font-size:10px; color:#0c4a6e; margin-left:4px;">3</span>
+                        </label>
+                        <button type="button" class="criterion-help-button" data-criterion-help="security" aria-label="Ver ayuda sobre Seguridad" aria-controls="criteria-help-overlay" aria-haspopup="dialog">?</button>
+                        <input type="checkbox" id="security-check" checked onchange="toggleCriterion('security')" style="cursor:pointer;">
+                    </div>
+                    <input type="range" min="1" max="5" value="3" class="rating-slider security" id="security-slider" oninput="updateRatingDisplay('security', this.value)" style="width:100%; height:4px;">
+                </div>
+                
+                <div style="margin-top:6px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+                        <label style="display:flex; align-items:center; font-size:11px; font-weight:600; flex:1;">
+                            <span data-i18n="criteria.noise">Tranquilidad</span> <span id="noise-value" class="rating-value" style="background:#e0f2fe; padding:1px 4px; border-radius:3px; font-weight:600; font-size:10px; color:#0c4a6e; margin-left:4px;">3</span>
+                        </label>
+                        <button type="button" class="criterion-help-button" data-criterion-help="noise" aria-label="Ver ayuda sobre Tranquilidad" aria-controls="criteria-help-overlay" aria-haspopup="dialog">?</button>
+                        <input type="checkbox" id="noise-check" checked onchange="toggleCriterion('noise')" style="cursor:pointer;">
+                    </div>
+                    <input type="range" min="1" max="5" value="3" class="rating-slider noise" id="noise-slider" oninput="updateRatingDisplay('noise', this.value)" style="width:100%; height:4px;">
+                </div>
+                
+                <div style="margin-top:6px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+                        <label style="display:flex; align-items:center; font-size:11px; font-weight:600; flex:1;">
+                            <span data-i18n="criteria.air">Calidad del aire</span> <span id="air-value" class="rating-value" style="background:#e0f2fe; padding:1px 4px; border-radius:3px; font-weight:600; font-size:10px; color:#0c4a6e; margin-left:4px;">3</span>
+                        </label>
+                        <button type="button" class="criterion-help-button" data-criterion-help="air" aria-label="Ver ayuda sobre la calidad del aire" aria-controls="criteria-help-overlay" aria-haspopup="dialog">?</button>
+                        <input type="checkbox" id="air-check" checked onchange="toggleCriterion('air')" style="cursor:pointer;">
+                    </div>
+                    <input type="range" min="1" max="5" value="3" class="rating-slider air" id="air-slider" oninput="updateRatingDisplay('air', this.value)" style="width:100%; height:4px;">
+                </div>
+                
+                <div style="margin-top:6px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+                        <label style="display:flex; align-items:center; font-size:11px; font-weight:600; flex:1;">
+                            <span data-i18n="criteria.flow">Fluidez del recorrido</span> <span id="flow-value" class="rating-value" style="background:#e0f2fe; padding:1px 4px; border-radius:3px; font-weight:600; font-size:10px; color:#0c4a6e; margin-left:4px;">3</span>
+                        </label>
+                        <button type="button" class="criterion-help-button" data-criterion-help="flow" aria-label="Ver ayuda sobre la fluidez del recorrido" aria-controls="criteria-help-overlay" aria-haspopup="dialog">?</button>
+                        <input type="checkbox" id="flow-check" checked onchange="toggleCriterion('flow')" style="cursor:pointer;">
+                    </div>
+                    <input type="range" min="1" max="5" value="3" class="rating-slider flow" id="flow-slider" oninput="updateRatingDisplay('flow', this.value)" style="width:100%; height:4px;">
+                </div>
+                
+                <div style="margin-top:6px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+                        <label style="display:flex; align-items:center; font-size:11px; font-weight:600; flex:1;">
+                            <span data-i18n="criteria.inclusion">Accesibilidad</span> <span id="inclusion-value" class="rating-value" style="background:#e0f2fe; padding:1px 4px; border-radius:3px; font-weight:600; font-size:10px; color:#0c4a6e; margin-left:4px;">3</span>
+                        </label>
+                        <button type="button" class="criterion-help-button" data-criterion-help="inclusion" aria-label="Ver ayuda sobre la accesibilidad" aria-controls="criteria-help-overlay" aria-haspopup="dialog">?</button>
+                        <input type="checkbox" id="inclusion-check" checked onchange="toggleCriterion('inclusion')" style="cursor:pointer;">
+                    </div>
+                    <input type="range" min="1" max="5" value="3" class="rating-slider inclusion" id="inclusion-slider" oninput="updateRatingDisplay('inclusion', this.value)" style="width:100%; height:4px;">
+                </div>
+                
+                <!-- Boutons d'action -->
+                <div style="display:flex; gap:4px; margin-top:6px;">
+                    <button data-i18n="submitButton" onclick="savePortionRatings()" class="btn primary" style="flex:1; padding:5px 6px; border-radius:5px; border:none; cursor:pointer; font-size:11px; background:#2563eb; color:white; font-weight:600;">Enviar opinión</button>
+                    <button data-i18n="resetButton" onclick="resetCurrentRoute()" class="btn warn" style="padding:5px 6px; border-radius:5px; border:none; cursor:pointer; font-size:11px; background:#f39c12; color:white; font-weight:600;">Limpiar recorrido</button>
+                </div>
+                </section>
+            </div>
+            <!-- Bulle commune pour les explications des cinq critères. -->
+            <div id="criteria-help-overlay" class="criteria-help-overlay" hidden>
+                <section class="criteria-help-popup" role="dialog" aria-modal="true" aria-labelledby="criteria-help-title">
+                    <div class="criteria-help-heading">
+                        <h3 id="criteria-help-title"></h3>
+                        <button id="close-criteria-help" type="button" aria-label="Cerrar ayuda">×</button>
+                    </div>
+                    <p id="criteria-help-description"></p>
+                    <p id="criteria-help-rating-one"></p>
+                    <p id="criteria-help-rating-five"></p>
+                </section>
+            </div>
+        </section>
+
+        <!-- La fiche reste au bas de l’écran, en dehors de la carte et du formulaire. -->
+        <aside id="segment-reviews" aria-label="Calificaciones del tramo" hidden>
+            <button type="button" id="close-reviews" aria-label="Cerrar calificaciones">×</button>
+            <!-- La croix reste accessible pendant le défilement. -->
+            <div id="reviews-scroll">
+                <div id="segment-averages"></div>
+                <button type="button" id="toggle-comments" aria-expanded="false" aria-controls="segment-comments">Ver comentarios y sugerencias</button>
+                <div id="segment-comments" aria-live="polite" hidden></div>
+            </div>
+        </aside>
+    </main>
+</body>
+</html>

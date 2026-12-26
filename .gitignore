@@ -6,3 +6,7 @@ dist/
 .DS_Store
 gtfs/
 data-source/
+
+.wrangler/
+.dev.vars
+server/bici/private/

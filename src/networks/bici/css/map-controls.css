@@ -1,0 +1,233 @@
+/* Rôle : styles MapLibre et infobulles. */
+#floating-rating-panel div {
+    color: var(--text-primary) !important;
+    font-size: 13px !important;
+}
+
+#segment-info {
+    font-weight: 500;
+    color: var(--text-primary) !important;
+    font-size: 13px !important;
+}
+
+/* Style du sélecteur de vue */
+#view-controls {
+    color: var(--text-primary) !important;
+    font-size: 15px !important;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+#view-controls select {
+    font-family: 'DM Sans', sans-serif !important;
+    color: var(--text-primary) !important;
+    background-color: var(--input-bg) !important;
+    font-size: 14px !important;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+#view-controls div {
+    color: var(--text-primary) !important;
+}
+
+/* Effets hover sur les boutons du panneau */
+#floating-rating-panel .btn.primary:hover {
+    background: #1d4ed8 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    transition: all 0.2s;
+}
+
+#floating-rating-panel .btn.warn:hover {
+    background: #e67e22 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+    transition: all 0.2s;
+}
+
+#segment-info strong {
+    color: var(--text-primary) !important;
+}
+
+/* Style du titre du panneau */
+#floating-rating-panel h4 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* La bulle reprend le contour simple des contrôles de la carte. */
+.maplibregl-popup-content {
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 15px !important;
+    color: var(--text-primary) !important;
+    background-color: var(--control-bg) !important;
+    border: 1px solid var(--control-border) !important;
+    border-radius: 8px !important;
+    padding: 14px 16px !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12) !important;
+    max-width: var(--tooltip-width) !important;
+    width: var(--tooltip-width) !important;
+    line-height: 1.6 !important;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Boutons avec texte blanc obligatoire */
+#floating-rating-panel .btn {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    color: white !important;
+}
+
+#floating-rating-panel .btn.primary {
+    background: #2563eb !important;
+    color: white !important;
+}
+
+#floating-rating-panel .btn.warn {
+    background: #f39c12 !important;
+    color: white !important;
+}
+
+/* ===== TOOLTIPS ADAPTATIFS ===== */
+.maplibregl-popup-content {
+    word-wrap: break-word !important;
+    white-space: normal !important;
+    max-width: min(400px, calc(100vw - 32px)) !important;
+    width: max-content !important;
+}
+
+/* Style des commentaires dans les tooltips */
+.segment-tooltip em {
+    font-style: italic;
+    color: #555;
+    display: block;
+    margin-top: 4px;
+    word-break: break-word;
+}
+
+html.dark-mode .segment-tooltip em {
+    color: #aaa;
+}
+
+/* Style pour les tooltips de segments (rate-your-track) */
+.segment-tooltip {
+    width: min(400px, calc(100vw - 32px));
+    max-width: min(400px, calc(100vw - 32px));
+    font-size: 15px;
+    line-height: 1.5;
+    z-index: 1200;
+}
+
+.segment-tooltip ul {
+    margin: 2px 0 2px 12px;
+    padding: 0;
+    list-style: disc inside;
+    word-break: break-word;
+    white-space: normal;
+    width: 100%;
+    max-width: 100%;
+}
+
+.segment-tooltip li {
+    word-break: break-word;
+    white-space: normal;
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Tablettes en mode paysage */
+@media (min-width: 769px) and (max-width: 1024px) {
+    #rating-panel {
+        max-width: 500px;
+    }
+}
+
+/* La fiche couvre la largeur de l’écran, y compris au bord de la carte. */
+#segment-reviews {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1400; /* Passer devant le bouton flottant de notation. */
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -4px 20px rgb(37 99 235 / 14%), inset 0 2px var(--control-border);
+    --review-accent: #1d4ed8;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+/* Inclure les marges dans la limite de hauteur, même en mode paysage. */
+#reviews-scroll {
+    max-height: 50dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere; /* Couper les liens très longs sans élargir la fiche. */
+    padding: 14px 52px calc(8px + env(safe-area-inset-bottom)) 16px; /* Garder la croix accessible. */
+    max-width: 640px; /* Rapprocher les notes des libellés sur grand écran. */
+    margin: auto;
+}
+
+/* Garder une cible confortable pour les deux commandes. */
+#segment-reviews button {
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* La croix reste en place pendant la lecture des commentaires. */
+#segment-reviews #close-reviews {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 44px;
+    font-size: 28px;
+}
+
+/* Reprendre le bleu des contrôles avec un contraste adapté au mode sombre. */
+html.dark-mode #segment-reviews { --review-accent: #93c5fd; }
+
+/* Faire ressortir la moyenne générale. */
+#segment-averages strong {
+    color: var(--review-accent);
+    font-size: 19px;
+}
+
+.review-count {
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+/* Aligner les notes et garder chaque résultat sur une seule ligne. */
+.review-score {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.review-score b {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums; /* Donner la même largeur à tous les chiffres. */
+}
+
+/* Le bouton déplie les avis sur place et ressemble à un lien. */
+#segment-reviews #toggle-comments {
+    color: var(--review-accent);
+    font-weight: 600;
+    text-underline-offset: 3px;
+    text-decoration: underline;
+    text-align: left;
+}
+
+/* Distinguer chaque commentaire sans ajouter de puce. */
+#segment-comments ul { list-style: none; }
+#segment-comments li {
+    padding: 8px 12px;
+    border-left: 3px solid var(--control-border);
+    background: var(--bg-tertiary);
+    border-radius: 4px;
+}
+#segment-comments li + li { margin-top: 12px; }

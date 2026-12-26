@@ -1,5 +1,5 @@
 {
-  "name":"movibo-moderacion",
+  "name":"movibo-moderation",
   "main":"worker.mjs",
   "compatibility_date":"2026-01-01",
   "workers_dev":true,

@@ -150,9 +150,9 @@ const translations = {
                 rating5: "5: totalmente seguro; dejaría a mi hijo o hija circular solo/a por esta ciclorruta."
             },
             noise: {
-                description: "Evalúa qué tan tranquilo se siente el recorrido frente al ruido.",
-                rating1: "1: hay mucho ruido y el tránsito motorizado hace que el recorrido sea incómodo.",
-                rating5: "5: el recorrido es tranquilo y el ruido no me incomoda."
+                description: "Evalúa qué tan silencioso y agradable es el recorrido.",
+                rating1: "1: El ruido del tráfico es constante, intenso y molesto.",
+                rating5: "5: Casi no se escucha ruido del tráfico. Es agradable pedalear."
             },
             air: {
                 description: "Evalúa la calidad del aire que respiras en la ciclorruta.",

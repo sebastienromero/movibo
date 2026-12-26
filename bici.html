@@ -20,10 +20,10 @@
             <div id="map-existantes"></div>
             
             <!-- Selector de vistas en la esquina superior derecha. -->
-            <div id="view-controls" style="position: fixed; right: 20px; top: 80px; background: var(--control-bg); border: 2px solid var(--control-border); padding: 12px 14px; border-radius: 8px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); z-index: 1100; width: 260px; font-size: 13px; font-weight: 600; color: var(--text-primary);">
+            <div id="view-controls" style="position: fixed; right: 20px; top: 80px; background: var(--control-bg); border: none; padding: 12px 14px; border-radius: 8px; box-shadow: 0 2px 8px rgba(16, 46, 54, 0.14); z-index: 1100; width: 260px; font-size: 13px; font-weight: 600; color: var(--text-primary);">
                 <a class="home-link" href="index.html">← Regresar</a>
                 <div data-i18n="filterLabel" style="font-weight:600; font-size:12px; margin-bottom:8px; letter-spacing:0px; color:var(--control-border); text-transform:uppercase;">Ver calificaciones por criterio</div>
-                <select id="view-selector" onchange="changeView()" style="width: 100%; font-size:13px; font-weight:500; border:1px solid var(--control-border); border-radius:6px; padding:6px 10px; background:var(--input-bg); color:var(--text-primary); cursor: pointer;">
+                <select id="view-selector" onchange="changeView()" style="width: 100%; font-size:13px; font-weight:500; border:1px solid var(--border-color); border-radius:6px; padding:6px 10px; background:var(--input-bg); color:var(--text-primary); cursor: pointer;">
                     <option value="security" selected data-i18n="criteria.security">Seguridad</option>
                     <option value="noise" data-i18n="criteria.noise">Tranquilidad</option>
                     <option value="air" data-i18n="criteria.air">Calidad del aire</option>
@@ -38,7 +38,7 @@
             <button id="floating-panel-btn" aria-label="Abrir el formulario de calificación" title="Abrir el formulario de calificación" style="display:flex; position:fixed; top:80px; left:20px; z-index:1300; background:var(--control-border); border:none; border-radius:50%; width:44px; height:44px; box-shadow:0 2px 8px rgba(37,99,235,0.18); cursor:pointer; align-items:center; justify-content:center;">
                 <svg viewBox="0 0 32 32" width="28" height="28"><rect y="6" width="32" height="4" rx="2" fill="#fff"/><rect y="14" width="32" height="4" rx="2" fill="#fff"/><rect y="22" width="32" height="4" rx="2" fill="#fff"/></svg>
             </button>
-            <div id="floating-panel-label" data-i18n="rateLabel" style="display:block; position:fixed; top:128px; left:20px; z-index:1300; background:var(--control-bg); color:var(--control-border); font-weight:bold; font-size:15px; padding:4px 12px; border-radius:8px; box-shadow:0 2px 8px rgba(37,99,235,0.10);">Calificar tu recorrido</div>
+            <div id="floating-panel-label" data-i18n="rateLabel" style="display:block; position:fixed; top:128px; left:20px; z-index:1300; background:var(--control-bg); color:var(--control-border); font-weight:bold; font-size:15px; padding:4px 12px; border-radius:8px; box-shadow:0 2px 8px rgba(16,46,54,0.14);">Calificar tu recorrido</div>
             
             <!-- Panneau de notation flottant (Hamburger) - Masqué par défaut -->
             <div id="floating-rating-panel" style="display:none; position:fixed; top:80px; left:20px; z-index:1202; background:var(--panel-bg); border-radius:8px; padding:8px; width:260px; box-shadow:0 2px 8px rgba(0,0,0,0.15); font-family:'DM Sans',sans-serif; opacity:0; transform:translateX(-280px); transition:opacity 0.23s cubic-bezier(.25,0.46,0.45,0.94), transform 0.23s cubic-bezier(.25,0.46,0.45,0.94); pointer-events:none; flex-direction:column;">
@@ -64,7 +64,7 @@
                 <div style="margin-bottom:10px;">
                     <label data-i18n="commentLabel" style="display:block; font-size:12px; margin-bottom:4px; font-weight:700; color:#2563eb;">💬 Cuéntanos tu experiencia</label>
                     <small id="comment-guidance" data-i18n="commentGuidance">Comparte tu experiencia en esta ciclorruta (puntos positivos, puntos negativos, sugerencias de mejora).</small>
-                    <textarea id="rating-comment" data-i18n-placeholder="commentPlaceholder" placeholder="Escribe tu comentario aquí..." maxlength="500" style="width:100%; height:60px; padding:8px; border:2px solid #2563eb; border-radius:6px; font-family:'DM Sans',sans-serif; font-size:11px; background:var(--input-bg); color:var(--text-primary); resize:vertical; min-height:60px; max-height:120px;" class="rating-comment"></textarea>
+                    <textarea id="rating-comment" data-i18n-placeholder="commentPlaceholder" placeholder="Escribe tu comentario aquí..." maxlength="500" style="width:100%; height:60px; padding:8px; border:1px solid var(--border-color); border-radius:6px; font-family:'DM Sans',sans-serif; font-size:11px; background:var(--input-bg); color:var(--text-primary); resize:vertical; min-height:60px; max-height:120px;" class="rating-comment"></textarea>
                     <small data-i18n="commentLimit" style="font-size:10px; color:var(--text-secondary);">Máximo: 500 caracteres.</small>
                 </div>
                 

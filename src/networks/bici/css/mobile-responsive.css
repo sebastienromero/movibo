@@ -130,7 +130,7 @@ body {
     box-sizing: border-box;
     width: min(320px, 100%);
     padding: 12px;
-    border: 1px solid var(--control-border);
+    border: none;
     border-radius: 10px;
     background: var(--panel-bg);
     color: var(--text-primary);

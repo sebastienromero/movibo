@@ -213,7 +213,7 @@ main {
 /* Styles pour les tooltips personnalisés */
 .custom-tooltip {
     background: white !important;
-    border: 2px solid #2563eb !important;
+    border: none !important;
     border-radius: 8px !important;
     padding: 8px 12px !important;
     font-size: 13px !important;
@@ -223,7 +223,7 @@ main {
 }
 
 .custom-tooltip::before {
-    border-top-color: #2563eb !important;
+    border-top-color: white !important;
 }
 
 .rating-value {

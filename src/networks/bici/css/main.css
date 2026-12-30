@@ -111,22 +111,6 @@ main {
     display: block;
 }
 
-/* La carte occupe tout l'écran sans bandeau supérieur. */
-#carte-existantes #map-existantes {
-    width: 100% !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-
-
 /* Styles pour le système de notation */
 .rating-panel {
     position: absolute;
@@ -180,12 +164,6 @@ main {
     outline: none;
     margin: 4px 0;
     cursor: pointer;
-}
-
-/* Supprimer les contours d'interaction natifs de la carte */
-.maplibregl-canvas:focus,
-.maplibregl-ctrl button:focus {
-    outline: none !important;
 }
 
 .rating-slider::-webkit-slider-thumb {

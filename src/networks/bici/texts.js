@@ -1,4 +1,4 @@
-// Libellés et aide communs aux deux cartes de notation.
+// Libellés et aide de la carte de notation.
 // Textos en español para la página de calificación.
 
 const translations = {

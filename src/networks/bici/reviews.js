@@ -1,4 +1,4 @@
-// Fiche commune aux deux moteurs : notes, commentaires approuvés et sélection.
+// Fiche du segment sélectionné : notes, commentaires approuvés et sélection.
 import { getApprovedSegmentComments } from './client.js'
 
 export const noReviews = 'Este tramo de ciclorruta aún no tiene calificaciones.'
@@ -116,7 +116,7 @@ export async function openReviews(segmentId, averages) {
 }
 
 
-// Chaque moteur enlève sa propre surbrillance à la fermeture de la fiche.
+// Retirer la surbrillance à la fermeture de la fiche.
 export function bindReviews(clearSelection) {
     function close() {
         if (reviewsSheet.hidden) return;

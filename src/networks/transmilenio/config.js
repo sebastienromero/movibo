@@ -53,16 +53,12 @@ export const temporaryStationCodes = [
 export const closedStationFillColor = "#d1d5db";
 export const closedStationStrokeColor = "#9ca3af";
 
-// Condition MapLibre : vraie quand le nom de la station commence par "Portal" (6 premières lettres).
-export const isPortalExpression = ["==", ["slice", ["get", "nom_est"], 0, 6], "Portal"];
-
 // --- Réglages des noms de stations (à modifier librement pour tester) ---
 export const stationLabelMinZoom = 11;       // zoom à partir duquel les noms apparaissent (plus petit = plus tôt)
 export const stationLabelTextSize = 11;      // taille du texte, en pixels
 export const stationLabelOffset = [0, 0.9];  // décalage du texte par rapport au point : [horizontal, vertical], en "em"
 export const stationLabelMaxWidth = 8;       // largeur maximale avant retour à la ligne, en "em"
 export const stationLabelHaloWidth = 1.5;    // épaisseur du halo blanc autour du texte, en pixels
-export const stationLabelFont = ["Noto Sans Regular"]; // police fournie par le fond de carte OpenFreeMap
 export const stationLabelColor = "#1f2937";  // couleur du texte d'une station ouverte
 export const closedStationLabelColor = "#9ca3af"; // couleur du texte d'une station fermée
 

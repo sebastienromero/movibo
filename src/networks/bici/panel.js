@@ -1,4 +1,4 @@
-// Commandes du formulaire et poignée de redimensionnement pour les deux moteurs.
+// Commandes du formulaire et poignée de redimensionnement de la carte.
 import { t } from './texts.js'
 
 export function toggleCriterion(criterion) {

@@ -1,4 +1,0 @@
-/cycling-tiles/*
-  Cache-Control: public, max-age=31536000, immutable
-/map-tiles/*
-  Cache-Control: public, max-age=31536000, immutable

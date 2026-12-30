@@ -188,9 +188,23 @@ export function tilesOf({ south, north, west, east }, z) {
 	return out;
 }
 
+// Réessayer les coupures passagères lors d’une compilation sans cache.
+async function download(url) {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+			if (!response.ok) throw Error(url + " : HTTP " + response.status);
+			return new Uint8Array(await response.arrayBuffer());
+		} catch (error) {
+			if (attempt >= 2) throw error;
+			await new Promise(resolve => setTimeout(resolve, 1000 * (attempt+1)));
+		}
+	}
+}
+
 // Télécharge le fond une seule fois, en limitant les requêtes simultanées.
 export async function downloadStreets() {
-	const { tiles } = await (await fetch(SOURCE)).json();
+	const { tiles } = JSON.parse(text.decode(await download(SOURCE)));
 	const wanted = [];
 	for (let z = FIRST; z <= LAST; z++) wanted.push(...tilesOf(AREA, z));
 	console.log(`${wanted.length} tiles from ${tiles[0]}`);
@@ -199,9 +213,7 @@ export async function downloadStreets() {
 	await Promise.all(Array.from({ length: 6 }, async () => {
 		for (let t; (t = queue.pop()); ) {
 			const [z, x, y] = t;
-			const res = await fetch(tiles[0].replace("{z}", z).replace("{x}", x).replace("{y}", y));
-			if (!res.ok) throw new Error(`${t}: HTTP ${res.status}`);
-			const bytes = new Uint8Array(await res.arrayBuffer());
+			const bytes = await download(tiles[0].replace("{z}", z).replace("{x}", x).replace("{y}", y));
 			all.set(t.join("/"), read(bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes));
 		}
 	}));

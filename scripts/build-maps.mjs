@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { AREA, tilesOf, simplify, write, downloadStreets } from './streets.mjs'
 
 const streets = 'data-source/streets'
-const output = 'public/map-tiles'
+const output = 'static/map-tiles'
 const levels = [9, 10, 11, 12, 13, 14]
 const keys = levels.flatMap(level => tilesOf(AREA, level).map(tile => tile.join('/')))
 if (process.argv.includes('--refresh') || keys.some(key => !existsSync(streets + '/' + key + '.json'))) {

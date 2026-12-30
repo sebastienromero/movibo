@@ -4,6 +4,8 @@ import { resolve } from 'path'
 export default defineConfig({
   // Modifié pour correspondre à la racine de Cloudflare Pages (movibo.pages.dev)
   base: '/', 
+  // Publier uniquement les images, les règles Pages et les tuiles préparées.
+  publicDir: 'static',
   server: { proxy: { '/api/bici/': 'http://127.0.0.1:8794' } },
   build: {
     rollupOptions: {

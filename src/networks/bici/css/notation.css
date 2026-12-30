@@ -178,11 +178,6 @@
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-/* Curseur pour le mode tracé */
-#map-existantes.drawing-mode .maplibregl-canvas-container {
-    cursor: crosshair !important;
-}
-
 /* Marker personnalisé pour les points de l'itinéraire */
 .rating-route-marker {
     display: block;
@@ -201,45 +196,6 @@
     transform: scale(1.2);
 }
 
-/* Contrôles MapLibre assortis à MOVIBO */
-:root {
-    --taille-boutons: 40px;
-    --position-droite: 13px;
-    --position-bas: 0px;
-    --espace-entre-groupes: 12px;
-}
-
-.maplibregl-map .maplibregl-ctrl-bottom-right {
-    right: var(--position-droite);
-    bottom: calc(var(--position-bas) + env(safe-area-inset-bottom));
-}
-
-.maplibregl-map .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
-    margin: 0 0 var(--espace-entre-groupes);
-}
-
-.maplibregl-ctrl-group {
-    overflow: hidden;
-    border: none !important;
-    border-radius: 8px !important;
-    box-shadow: 0 2px 10px rgba(16, 46, 54, 0.14) !important;
-    background: var(--control-bg) !important;
-}
-
-.maplibregl-ctrl-group button {
-    width: var(--taille-boutons);
-    height: var(--taille-boutons);
-    background-color: var(--control-bg);
-}
-
-.maplibregl-ctrl-bottom-right .maplibregl-ctrl-icon {
-    background-size: 100% 100%;
-}
-
-/* Appliquer la police système à tous les éléments de la carte */
-#map-existantes,
-.maplibregl-ctrl,
-.maplibregl-popup-content,
 #view-controls,
 #view-controls *,
 #floating-rating-panel,
@@ -248,10 +204,6 @@
 #floating-panel-label {
     font-family: system-ui !important;
     color: var(--text-primary) !important;
-}
-
-.maplibregl-ctrl {
-    font-size: 14px !important;
 }
 
 /* Harmoniser les labels et inputs du panneau */

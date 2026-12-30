@@ -131,7 +131,7 @@ export function createDrawing({ root, redraw, close, available, read, aliases })
     alert(t('ratingSubmitted').replace('{count}',ids.length))
   }
 
-  // Réutiliser le formulaire, les cinq critères et l’aide de la version MapLibre.
+  // Réutiliser le formulaire, les cinq critères et l’aide de la page.
   applySpanishTexts()
   initCriteriaHelp()
   initFloatingPanel(() => points.length>0, active => {

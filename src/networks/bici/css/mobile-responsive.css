@@ -10,8 +10,7 @@ body {
 
 #floating-panel-btn,
 #close-floating-panel,
-#floating-rating-panel .btn,
-.maplibregl-ctrl-group button {
+#floating-rating-panel .btn {
     min-width: 44px;
     min-height: 44px;
 }

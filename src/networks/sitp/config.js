@@ -16,5 +16,4 @@ export const stopLabelTextSize = 11;    // taille du texte, en pixels
 export const stopLabelOffset = [0, 0.8]; // décalage du texte sous le point : [horizontal, vertical], en "em"
 export const stopLabelMaxWidth = 8;     // largeur maximale avant retour à la ligne, en "em"
 export const stopLabelHaloWidth = 1.5;  // épaisseur du halo blanc autour du texte, en pixels
-export const stopLabelFont = ["Noto Sans Regular"]; // police fournie par le fond de carte
 export const stopLabelColor = "#1f2937"; // couleur du texte

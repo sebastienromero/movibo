@@ -1,6 +1,6 @@
 // Ce fichier fabrique le contenu HTML du popup affiché au clic sur une station
 // (nom, services sous forme de badges colorés, adresse, état fermé ou temporaire).
-// Il intervient à chaque clic sur une station, appelé depuis les deux moteurs de carte.
+// Il intervient à chaque clic sur une station, appelé depuis network.js.
 
 import { troncalColors, defaultLineColor, closedStationCodes, temporaryStationCodes } from "./config.js";
 

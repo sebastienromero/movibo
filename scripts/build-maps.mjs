@@ -1,4 +1,4 @@
-// Prépare un fond commun et deux couches indépendantes avant le démarrage de Vite.
+// Prépare un fond commun et trois couches indépendantes avant le démarrage de Vite.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { AREA, tilesOf, simplify, write, downloadStreets } from './streets.mjs'
@@ -11,7 +11,7 @@ if (process.argv.includes('--refresh') || keys.some(key => !existsSync(streets +
   await downloadStreets()
 }
 
-// Chaque jeu de données possède sa propre version pour réutiliser les rues entre les deux cartes.
+// Chaque jeu de données possède sa propre version pour réutiliser les rues entre les cartes.
 function version(bytes) {
   return createHash('sha256').update(bytes).digest('hex').slice(0, 12)
 }
@@ -117,3 +117,58 @@ writeFileSync('data-source/sitp-index.json', JSON.stringify({
   stopVersion, points: [...points.keys()], details: [...details.keys()]
 }))
 console.log(keys.length, 'tuiles de rues,', points.size, 'zones SITP et', details.size, 'zones détaillées')
+
+// TransMilenio : une case par secteur visible, un fichier par service choisi.
+function prepareTransmilenio() {
+  const read = file => JSON.parse(readFileSync('public/data/' + file))
+  const stations = read('Estaciones_Troncales_de_TRANSMILENIO.geojson').features
+  const tracks = read('Trazados_Troncales_de_TRANSMILENIO.geojson').features
+  const services = read('servicios-por-estacion.json')
+  const routes = read('routes-data.json')
+  const cells = new Map()
+  const grid = 4096
+  // Coordonnées projetées au centimètre près, sans recalcul côté téléphone.
+  const point = pair => project(pair).map(v => Math.round(v * 2 ** 32))
+  const index = value => Math.floor(value / (2 ** 32 / grid))
+  function cell(x,y) {
+    const key = x + '/' + y
+    if (!cells.has(key)) cells.set(key, { stations: [], lines: {} })
+    return cells.get(key)
+  }
+  for (const { properties, geometry } of stations) {
+    const { cod_nodo, nom_est, ub_est, id_trazado } = properties
+    const [x,y] = point(geometry.coordinates)
+    cell(index(x),index(y)).stations.push({ x,y,cod_nodo,nom_est,ub_est,id_trazado,services:services[cod_nodo] })
+  }
+  // Inclure les segments traversant une frontière dans les deux cases.
+  for (const { properties, geometry } of tracks) {
+    const parts = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates
+    for (const line of parts) {
+      let [x,y] = point(line[0])
+      for (let i=1; i<line.length; i++) {
+        const [u,v] = point(line[i])
+        for (let col=index(Math.min(x,u)); col<=index(Math.max(x,u)); col++) {
+          for (let row=index(Math.min(y,v)); row<=index(Math.max(y,v)); row++) {
+            const lines = cell(col,row).lines
+            const paths = lines[properties.id_trazado] ??= []
+            const last = paths.at(-1)
+            if (last && last.at(-2) === x && last.at(-1) === y) last.push(u,v)
+            else paths.push([x,y,u,v])
+          }
+        }
+        x=u
+        y=v
+      }
+    }
+  }
+  const network = version(JSON.stringify([...cells]))
+  for (const [key,data] of cells) save(output + '/' + network,key + '.json',JSON.stringify(data))
+  const paths = {}
+  for (const [code,route] of Object.entries(routes)) {
+    const data = JSON.stringify({ stations:route.stationCodes.map(Number), path:route.geometry.coordinates.flatMap(point) })
+    paths[code] = version(data)
+    save(output + '/routes',paths[code] + '.json',data)
+  }
+  writeFileSync('data-source/transmilenio.json', JSON.stringify({ network, cells:[...cells.keys()], paths }))
+}
+prepareTransmilenio()

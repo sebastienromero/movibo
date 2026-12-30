@@ -30,20 +30,13 @@
     padding: 0;
     -webkit-appearance: none;
     appearance: none;
-    background: transparent;
-    box-shadow: none;
   }
+  .local-map .credits button { background: transparent; box-shadow: none; }
   .local-map .controls #locate[aria-pressed="true"] { background: #1261a0; }
   .local-map .credits {
     display: flex;
     align-items: center;
     background: transparent;
     padding-left: 0;
-  }
-  .local-map .credits #sources {
-    display: inline-block;
-    padding: 4px;
-    border-radius: 4px;
-    background: #fffffff2;
   }
 }

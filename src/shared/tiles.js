@@ -1,5 +1,5 @@
 // Dessine les rues et le réseau cyclable une seule fois par carré et niveau de zoom.
-import version from '../../../data-source/cycling-version.json'
+import versions from '../../data-source/map-versions.json'
 import { decode } from './decode.js'
 
 const colors = { land: '#fff', green: '#e6f1de', water: '#bcd9ec', road: '#dcdcdc' }
@@ -113,7 +113,14 @@ function rasterize(tile, zoom, side, density, subdivisions, column, row) {
 }
 
 // Deux caches bornés : géométrie décodée et petits carrés déjà dessinés.
-export function createRenderer(redraw, report) {
+async function fetchTile(version, key) {
+  const response = await fetch('/map-tiles/' + version + '/' + key + '.bin', { cache: 'force-cache' })
+  if (!response.ok) throw Error(key)
+  return decode(await response.arrayBuffer())
+}
+
+// Les deux cartes utilisent la même URL pour les rues. Seule la carte vélo demande les pistes.
+export function createRenderer(redraw, report, cycling) {
   const tiles = new Map()
   const squares = new Map()
   let previousZoom
@@ -127,13 +134,11 @@ export function createRenderer(redraw, report) {
     }
     if (failures.has(key)) return
     tiles.set(key, null)
-    fetch('/cycling-tiles/' + version + '/' + key + '.bin')
-      .then(response => {
-        if (!response.ok) throw Error(key)
-        return response.arrayBuffer()
-      })
-      .then(bytes => {
-        tiles.set(key, decode(bytes))
+    const layers = [fetchTile(versions.streetVersion, key)]
+    if (cycling) layers.push(fetchTile(versions.cyclingVersion, key))
+    Promise.all(layers)
+      .then(([background, tracks]) => {
+        tiles.set(key, Object.assign(background, tracks))
         if (tiles.size > 32) tiles.delete(tiles.keys().next().value)
         redraw()
       })
@@ -149,7 +154,7 @@ export function createRenderer(redraw, report) {
     redraw()
   }
   window.addEventListener('online', retry)
-  document.getElementById("tile-error").onclick = retry
+  document.getElementById("tile-error").addEventListener("click", retry)
 
   // Pendant un geste, étirer les carrés existants avant de recalculer le détail.
   return function render(context, view, width, height, density, moving) {

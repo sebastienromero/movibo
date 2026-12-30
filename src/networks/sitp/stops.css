@@ -1,0 +1,15 @@
+/* Fiche liée au point sélectionné, limitée à la place disponible sur le téléphone. */
+.local-map .stop-popup {
+  position: absolute; max-width: min(245px, calc(100% - 24px)); max-height: min(230px, 45%);
+  box-sizing: border-box; overflow: auto; padding: 12px 36px 12px 12px;
+  background: white; border-radius: 6px; box-shadow: 0 2px 10px #102e3640;
+  font: 13px/1.45 system-ui; overflow-wrap: anywhere;
+}
+.stop-popup strong { display: block; }
+.local-map .stop-popup button {
+  position: absolute; top: 0; right: 0; height: 36px; width: 36px; font-size: 21px; box-shadow: none;
+}
+.stop-popup span {
+  display: inline-block; background: var(--sitp); color: white; border-radius: 3px;
+  font-size: 12px; margin: 2px; padding: 2px 5px;
+}

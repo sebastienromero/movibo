@@ -51,6 +51,8 @@ Le terminal affiche l'adresse locale à ouvrir dans votre navigateur. Cette pré
 ### Essai de Rate Your Track
 
 Ouvrez `/bici.html?map=canvas` pour la carte neutre et `/bici.html` pour la version complète.
-Le sélecteur de critère et le bouton de notation de l’essai ouvrent la version complète.
+Le sélecteur affiche les notes sur Canvas. Pour ouvrir directement la sécurité, utilisez `/bici.html?map=canvas&view=security`.
+La vue neutre ne demande aucune note. Touchez une piste en vue notée pour voir sa fiche et ses commentaires approuvés.
+Seul le formulaire de notation ouvre la version complète.
 Le zoom 13 active le détail intégral des segments. Les deux niveaux conservent les identifiants de `public/data/bici-segments.js`.
-La prévisualisation statique ne fournit pas les API de notation.
+Pour les avis, le serveur local relaie les requêtes vers le port 8794. Voir [la configuration locale](server/bici/README.md).

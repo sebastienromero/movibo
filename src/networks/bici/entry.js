@@ -19,15 +19,14 @@ function loadSegments() {
   })
 }
 
-// Les critères et le formulaire restent disponibles sur la carte complète.
+// La saisie seule nécessite encore le moteur de la carte complète.
 async function start() {
   if (params.get('map') === 'canvas') {
     const { startPreview } = await import('./preview.js')
-    selector.value = 'neutre'
-    selector.onchange = () => { location.href = '?view=' + encodeURIComponent(selector.value) }
-    panel.onclick = () => { location.href = '?panel=1' }
-    window.addEventListener('pageshow', () => { selector.value = 'neutre' })
-    startPreview()
+    selector.value = params.get('view') || 'neutre'
+    if (!selector.value) selector.value = 'neutre'
+    panel.onclick = () => { location.href = '?panel=1&view=' + selector.value }
+    startPreview(selector)
   } else {
     const [ratings] = await Promise.all([import('./main.js'),loadSegments()])
     await ratings.startRatings(params.get('view'),params.has('panel'))

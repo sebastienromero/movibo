@@ -249,3 +249,12 @@ html.dark-mode #segment-reviews { --accent: #93c5fd; }
 @media (min-width: 700px) {
     #segment-reviews { left: 18px; bottom: 18px; width: 380px; border-radius: 18px; }
 }
+
+/* Proposer une nouvelle tentative sans bloquer la carte ni son sélecteur. */
+.local-map .retry-ratings {
+    position: absolute;
+    inset: calc(66px + env(safe-area-inset-top)) 12px auto;
+    min-height: 44px;
+    padding: 8px;
+    font: inherit;
+}

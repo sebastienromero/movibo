@@ -214,6 +214,15 @@ function prepareRatingTracks() {
     if (packed.some((v,i) => v !== values[i])) throw Error('Valeur hors limites : '+key)
     save(output+'/'+trackVersion,key+'.bin',Buffer.from(packed.buffer))
   }
-  writeFileSync('data-source/bici-index.json',JSON.stringify({ trackVersion,keys:[...cells.keys()] }))
+  // Seuls les identifiants historiques différents de l’identifiant géographique sont nécessaires.
+  const allowed = new Set(JSON.parse(readFileSync('server/bici/ids.json')))
+  const aliases = {}
+  for (const {id,properties} of features) {
+    if (allowed.has(String(id))) continue
+    const code = String(properties.CicCodigo)
+    if (!allowed.has(code)) throw Error('Identifiant de notation absent : '+id)
+    aliases[id] = code
+  }
+  writeFileSync('data-source/bici-index.json',JSON.stringify({ trackVersion,keys:[...cells.keys()],aliases }))
 }
 prepareRatingTracks()

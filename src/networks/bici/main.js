@@ -1,7 +1,8 @@
 // Carte de notation complète, chargée uniquement hors de la prévisualisation Canvas.
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import {createRating, getSegmentAverages, getApprovedSegmentComments} from './client.js'
+import {createRating, getSegmentAverages} from './client.js'
+import {bindReviews, openReviews, reviewsSheet, getColorFromRating, noReviews} from './reviews.js'
 
 /**
  * Configuration centralisée de Rate Your Track Bogotá
@@ -13,27 +14,12 @@ import {createRating, getSegmentAverages, getApprovedSegmentComments} from './cl
 const CONFIG = {
     // ===== COULEURS =====
     COLORS: {
-        // Couleurs des notes (échelle 1-5)
-        EXCELLENT: '#22c55e',  // Vert vif - Notes 4.5-5
-        GOOD: '#84cc16',       // Vert lime - Notes 3.5-4.49
-        AVERAGE: '#eab308',    // Jaune vif - Notes 2.5-3.49
-        POOR: '#f97316',       // Orange vif - Notes 1.5-2.49
-        BAD: '#ef4444',        // Rouge vif - Notes 0-1.49
         NEUTRAL: '#757575',    // Gris - Segments non notés
 
         // Couleurs des boutons
         PRIMARY: '#2563eb',
         DANGER: '#dc2626',
         WARNING: '#f39c12'
-    },
-
-    // ===== SEUILS DE NOTATION =====
-    THRESHOLDS: {
-        EXCELLENT: 4.5,  // À partir de 4.5/5
-        GOOD: 3.5,       // À partir de 3.5/5
-        AVERAGE: 2.5,    // À partir de 2.5/5
-        POOR: 1.5        // À partir de 1.5/5
-        // En dessous de 1.5 = BAD
     },
 
     // ===== CRITÈRES DE NOTATION =====
@@ -184,7 +170,6 @@ const translations = {
         clickForComments: "Selecciona un tramo para leer los comentarios aprobados.",
         commentsLoading: "Cargando comentarios aprobados...",
         noApprovedComments: "Este tramo aún no tiene comentarios aprobados.",
-        commentsLoadError: "No se pudieron cargar los comentarios.",
 
         // Ayudas de la tarjeta.
         tooltipAverageRating: "Promedio general",
@@ -196,7 +181,6 @@ const translations = {
         tooltipAir: "Calidad del aire",
         tooltipFlow: "Fluidez del recorrido",
         tooltipInclusion: "Accesibilidad",
-        tooltipNoReviews: "Este tramo de ciclorruta aún no tiene calificaciones.",
 
         // Mensajes de la consola.
         console: {
@@ -252,7 +236,6 @@ let portionLayers = []; // Couches visuelles des portions colorées
 let segmentAverages = {};
 let cachedSegmentAverages = null;
 let segmentAveragesRequestId = 0;
-let commentsRequestId = 0;
 
 // === MIGRATION: Nettoyer les anciennes données incompatibles ===
 (function migrateOldData() {
@@ -513,13 +496,10 @@ function escapeHTML(value) {
 // js/rating-display.js
 // Rôle : Calcul et affichage des notes par critère.
 // La fiche est indépendante de la position de la piste sur la carte.
-const reviewsSheet = document.getElementById('segment-reviews');
-const commentsList = document.getElementById('segment-comments');
-
 // Résumé au survol.
 function segmentSummaryHTML(segmentId) {
     const averages = segmentAverages[String(segmentId)];
-    if (!averages) return t('tooltipNoReviews');
+    if (!averages) return noReviews;
 
     // Un tiret indique un critère sans note. Garder les nombres au format colombien.
     const score = value => value == null ? '—' : Number(value).toLocaleString('es-CO') + ' / 5';
@@ -536,71 +516,6 @@ function segmentSummaryHTML(segmentId) {
         ${row('tooltipInclusion', averages.moyenne_inclusion)}`;
 }
 
-const scoresButton = document.getElementById('toggle-scores');
-const scoresList = document.getElementById('segment-averages');
-const reviewTotal = document.getElementById('review-total');
-const reviewCount = document.getElementById('review-count');
-const reviewScroll = document.getElementById('reviews-scroll');
-const formatScore = new Intl.NumberFormat('es-CO', {maximumFractionDigits: 1});
-const formatDate = new Intl.DateTimeFormat('es-CO', {
-    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Bogota'
-});
-
-function showScores(visible) {
-    scoresList.hidden = !visible;
-    scoresButton.setAttribute('aria-expanded', String(visible));
-    reviewScroll.scrollTop = 0;
-}
-
-function renderScores(averages) {
-    const total = averages.moyenne_generale;
-    reviewTotal.textContent = total == null ? 'Sin nota' : formatScore.format(total);
-    if (total != null) {
-        const scale = document.createElement('small');
-        scale.textContent = ' / 5';
-        reviewTotal.append(scale);
-    }
-    const count = Number(averages.nombre_avis);
-    reviewCount.textContent = count + (count === 1 ? ' opinión' : ' opiniones');
-    scoresList.replaceChildren();
-    for (const key of ['security', 'noise', 'air', 'flow', 'inclusion']) {
-        const value = averages['moyenne_' + key];
-        const row = document.createElement('div');
-        row.className = 'score-line';
-        const label = document.createElement('span');
-        label.textContent = t('criteria.' + key);
-        const bar = document.createElement('span');
-        bar.className = 'score-track';
-        bar.style.setProperty('--score', (value ?? 0) * 20 + '%');
-        const number = document.createElement('b');
-        number.textContent = value == null ? '—' : formatScore.format(value);
-        row.append(label, bar, number);
-        scoresList.append(row);
-    }
-    showScores(total != null);
-}
-
-function renderComments(comments) {
-    commentsList.replaceChildren();
-    const heading = document.createElement('h3');
-    heading.textContent = comments.length ? 'Comentarios · ' + comments.length : 'Sin comentarios todavía';
-    commentsList.append(heading);
-    for (const item of comments) {
-        const article = document.createElement('article');
-        const date = new Date(item.created_at);
-        if (item.created_at && Number.isFinite(date.getTime())) {
-            const time = document.createElement('time');
-            time.dateTime = date.toISOString();
-            time.textContent = formatDate.format(date);
-            article.append(time);
-        }
-        const text = document.createElement('p');
-        text.textContent = item.comment;
-        article.append(text);
-        commentsList.append(article);
-    }
-}
-
 function highlightReview(segmentId) {
     for (const layer of ['review-border', 'review-line']) {
         if (mapExistantes?.getLayer(layer)) {
@@ -609,55 +524,22 @@ function highlightReview(segmentId) {
     }
 }
 
-async function showSegmentReviews(segmentId, point) {
+function showSegmentReviews(segmentId, point) {
 
     closeMapPopup();
     highlightReview(segmentId);
     const averages = segmentAverages[String(segmentId)];
-    reviewsSheet.hidden = false;
-    reviewScroll.scrollTop = 0;
     if (point && window.matchMedia('(max-width: 699px)').matches) {
         const visibleHeight = window.innerHeight * 0.41;
         if (point.y > visibleHeight - 24) {
             mapExistantes.panBy([0, point.y - visibleHeight * 0.6], {duration: 280});
         }
     }
-    scoresButton.disabled = !averages || averages.moyenne_generale == null;
-    if (!averages) {
-        reviewTotal.textContent = 'Sin opiniones';
-        reviewCount.textContent = '';
-        showScores(false);
-        commentsList.textContent = t('tooltipNoReviews');
-        return;
-    }
-    renderScores(averages);
-    const requestId = ++commentsRequestId;
-    commentsList.textContent = 'Cargando comentarios…';
-    try {
-        const comments = await getApprovedSegmentComments(segmentId);
-        if (requestId === commentsRequestId) renderComments(comments);
-    } catch {
-        if (requestId !== commentsRequestId) return;
-        const retry = document.createElement('button');
-        retry.textContent = 'Reintentar';
-        retry.onclick = () => showSegmentReviews(segmentId);
-        commentsList.replaceChildren(t('commentsLoadError') + ' ', retry);
-    }
+    openReviews(segmentId, averages);
 }
 
-function closeSegmentReviews() {
-    if (!reviewsSheet.hidden) highlightReview('');
-    reviewsSheet.hidden = true;
-    commentsRequestId++;
-    commentsList.replaceChildren();
-}
-
-scoresButton.addEventListener('click', () => showScores(scoresList.hidden));
-document.getElementById('close-reviews').addEventListener('click', closeSegmentReviews);
+const closeSegmentReviews = bindReviews(() => highlightReview(''));
 document.getElementById('floating-panel-btn').addEventListener('click', closeMapPopup);
-document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !reviewsSheet.hidden) closeSegmentReviews();
-});
 
 function setBaseTracksNeutral() {
     if (!mapExistantes || !window.trackSegments || !mapExistantes.getSource('rating-tracks')) return;
@@ -864,15 +746,6 @@ function updateSegmentColor(segmentId, average) {
             { source: 'rating-tracks', id: feature.id },
             { color, weight: 4, opacity: 0.8 }
         ));
-}
-
-function getColorFromRating(rating) {
-    // Utilise les constantes centralisées depuis config/constants.js
-    if (rating >= CONFIG.THRESHOLDS.EXCELLENT) return CONFIG.COLORS.EXCELLENT;
-    if (rating >= CONFIG.THRESHOLDS.GOOD) return CONFIG.COLORS.GOOD;
-    if (rating >= CONFIG.THRESHOLDS.AVERAGE) return CONFIG.COLORS.AVERAGE;
-    if (rating >= CONFIG.THRESHOLDS.POOR) return CONFIG.COLORS.POOR;
-    return CONFIG.COLORS.BAD;
 }
 
 // NOUVELLES FONCTIONS POUR LE TRACÉ INTERACTIF

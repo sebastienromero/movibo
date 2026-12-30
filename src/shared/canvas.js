@@ -47,7 +47,9 @@ export function startMap(label, createOverlay) {
     warning.hidden = !message
     warning.textContent = message
   }
-  const overlay = createOverlay?.({ root, canvas, project, redraw, report })
+  // Décaler le point touché au-dessus de la fiche sans changer le zoom ni le cap.
+  const panUp = pixels => transform(center(), { x: width/2, y: height/2-pixels }, 0)
+  const overlay = createOverlay?.({ root, canvas, project, redraw, report, panUp })
   const render = createRenderer(redraw, report, !overlay)
   let width, height, density, pending = false, moving = false
   let position, watch = null, tracking = false, follow = false

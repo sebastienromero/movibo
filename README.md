@@ -26,7 +26,7 @@ Cette commande démarre un serveur local. Ouvrez dans votre navigateur l'adresse
 
 ### Essai des cartes Red ciclorrutas et Paraderos SITP
 
-Ouvrez `/pistes.html` ou `/sitp.html` pour Canvas. Ajoutez `?map=original` à chaque adresse pour comparer avec MapLibre. Le GPS nécessite HTTPS ou localhost. La carte Canvas reste orientée au nord.
+Ouvrez `/pistes.html` ou `/sitp.html` pour Canvas. Ajoutez `?map=original` à chaque adresse pour comparer avec MapLibre. Le GPS nécessite HTTPS ou localhost. Tournez la carte Canvas avec deux doigts. Touchez la boussole pour remettre le nord en haut.
 
 Avec Node.js 22 ou plus récent, `npm run dev` et `npm run build` préparent les tuiles locales. La première préparation télécharge le fond régional OpenFreeMap si le cache `data-source/streets` est absent. Les suivantes réutilisent ces données. Pour renouveler le fond, lancez `npm run tiles -- --refresh`. Les pistes proviennent de `public/data/Ciclorruta.geojson`. Les arrêts proviennent de `public/data/sitp-stops.geojson`. Les deux cartes partagent les tuiles de rues. Les tuiles générées dans `public/map-tiles` sont versionnées par contenu et exclues de Git.
 

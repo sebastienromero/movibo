@@ -17,15 +17,30 @@ export function startMap(label, createOverlay) {
     <div class="controls">
       <button id="zoom-in" aria-label="Acercar">+</button>
       <button id="zoom-out" aria-label="Alejar">−</button>
-      <button id="reset" aria-label="Volver a la vista inicial" title="Vista inicial">⌂</button>
+      <button id="compass" hidden aria-label="Orientar al norte"><span>↑</span></button>
       <button id="locate" aria-label="Seguir mi ubicación" aria-pressed="false">◎</button>
     </div>
-    <div class="credits"><a href="https://openfreemap.org/">OpenFreeMap</a> <a href="https://openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></div>
+    <div class="credits"><span id="sources"><a href="https://openfreemap.org/">OpenFreeMap</a> <a href="https://openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></span><button aria-controls="sources" aria-label="Fuentes del mapa" aria-expanded="true">ⓘ</button></div>
     <button id="tile-error" hidden></button><div id="gps-status" role="status"></div>`
   const canvas = root.querySelector('canvas')
   const context = canvas.getContext('2d')
+  const compass = root.querySelector('#compass')
+  const sources = root.querySelector('#sources')
+  const info = root.querySelector('.credits button')
+  function credits(open) {
+    clearTimeout(timer)
+    sources.hidden = !open
+    info.setAttribute('aria-expanded', String(open))
+  }
+  const timer = setTimeout(() => {
+    if (!sources.matches(':focus-within')) credits(false)
+  }, 5000)
+  info.onclick = () => credits(sources.hidden)
+  function collapse() { if (!sources.hidden) credits(false) }
+  canvas.addEventListener('pointerdown', collapse)
+  root.querySelector('.controls').addEventListener('click', collapse)
   const initial = { ...project(4.6486, -74.0721), zoom: 11.5 }
-  const view = { ...initial, nw: project(4.94, -74.4), se: project(4.34, -73.92) }
+  const view = { ...initial, angle: 0, nw: project(4.94, -74.4), se: project(4.34, -73.92) }
   const scale = () => 512 * 2 ** view.zoom
   const warning = root.querySelector('#tile-error')
   const report = message => {
@@ -41,10 +56,15 @@ export function startMap(label, createOverlay) {
 
   // Limiter la carte au secteur couvert, même après un changement de taille.
   function clamp() {
+    view.c = Math.cos(view.angle)
+    view.s = Math.sin(view.angle)
+    const c = Math.abs(view.c), s = Math.abs(view.s)
+    view.boundsWidth = width*c + height*s
+    view.boundsHeight = width*s + height*c
     const minimum = Math.log2(Math.min(width/(view.se.x-view.nw.x),height/(view.se.y-view.nw.y))/512)
     view.zoom = Math.min(18,Math.max(9,minimum,view.zoom))
-    const halfWidth = Math.min(width/scale(),view.se.x-view.nw.x)/2
-    const halfHeight = Math.min(height/scale(),view.se.y-view.nw.y)/2
+    const halfWidth = Math.min(view.boundsWidth/scale(),view.se.x-view.nw.x)/2
+    const halfHeight = Math.min(view.boundsHeight/scale(),view.se.y-view.nw.y)/2
     view.x = Math.max(view.nw.x+halfWidth, Math.min(view.se.x-halfWidth, view.x))
     view.y = Math.max(view.nw.y+halfHeight, Math.min(view.se.y-halfHeight, view.y))
   }
@@ -56,7 +76,12 @@ export function startMap(label, createOverlay) {
     requestAnimationFrame(() => {
       pending = false
       if (!width || !height || document.hidden) return
+      context.save()
+      context.translate(width/2,height/2)
+      context.rotate(view.angle)
+      context.translate(-width/2,-height/2)
       render(context,view,width,height,density,moving)
+      context.restore()
       overlay?.draw(context, view, width, height, density, moving)
       if (position) drawLocation()
     })
@@ -75,7 +100,9 @@ export function startMap(label, createOverlay) {
   // Position et précision du GPS, avec indication du cap lorsqu'il est fourni.
   function drawLocation() {
     context.save()
-    context.translate(width/2+(position.x-view.x)*scale(),height/2+(position.y-view.y)*scale())
+    context.translate(width/2,height/2)
+    context.rotate(view.angle)
+    context.translate((position.x-view.x)*scale(),(position.y-view.y)*scale())
     const accuracy = position.accuracy*scale()/39940000
     context.fillStyle = '#1671d92e'
     context.beginPath()
@@ -151,14 +178,25 @@ export function startMap(label, createOverlay) {
   })
 
   // Conserver sous les doigts le même point de la carte pendant un pincement.
-  function transform(from, to, change) {
+  function offset(point) {
+    const x = point.x-width/2, y = point.y-height/2
+    return { x: (x*view.c+y*view.s)/scale(), y: (y*view.c-x*view.s)/scale() }
+  }
+  function orient(angle) {
+    view.angle = angle
+    compass.hidden = !angle
+    compass.firstElementChild.style.transform = 'rotate(' + angle + 'rad)'
+  }
+  function transform(from, to, change, turn = 0) {
     follow = false
-    const previous = scale()
+    const before = offset(from)
+    const x = view.x, y = view.y
+    if (turn) orient(view.angle + turn)
     view.zoom += change
-    const centerX = view.x, centerY = view.y
     clamp()
-    view.x = centerX + (from.x-width/2)/previous - (to.x-width/2)/scale()
-    view.y = centerY + (from.y-height/2)/previous - (to.y-height/2)/scale()
+    const after = offset(to)
+    view.x = x + before.x - after.x
+    view.y = y + before.y - after.y
     clamp()
     redraw()
   }
@@ -166,9 +204,9 @@ export function startMap(label, createOverlay) {
   function zoom(change, anchor = center()) { transform(anchor,anchor,change) }
   root.querySelector('#zoom-in').onclick = () => zoom(1)
   root.querySelector('#zoom-out').onclick = () => zoom(-1)
-  root.querySelector('#reset').onclick = () => {
-    follow = false
-    Object.assign(view,initial)
+  compass.onclick = () => {
+    orient(0)
+    canvas.focus()
     clamp()
     redraw()
   }
@@ -178,6 +216,7 @@ export function startMap(label, createOverlay) {
     if (delta) transform(center(),{ x: width/2+delta[0], y: height/2+delta[1] },0)
     else if (['+','=','-'].includes(event.key)) zoom(event.key === '-' ? -1 : 1)
     else return
+    collapse()
     event.preventDefault()
   }
 
@@ -188,6 +227,7 @@ export function startMap(label, createOverlay) {
     const [first,second] = pointers.values()
     if (!second) return first
     return { x: (first.x+second.x)/2, y: (first.y+second.y)/2,
+      angle: Math.atan2(second.y-first.y,second.x-first.x),
       span: Math.max(12,Math.hypot(first.x-second.x,first.y-second.y)) }
   }
   canvas.onpointerdown = event => {
@@ -204,10 +244,15 @@ export function startMap(label, createOverlay) {
     pointers.set(event.pointerId,{ x: event.clientX, y: event.clientY })
     const after = gesture()
     if (tap && Math.hypot(after.x-tap.x,after.y-tap.y)>6) tap = null
-    transform(before,after,before.span ? Math.log2(after.span/before.span) : 0)
+    transform(before,after,before.span ? Math.log2(after.span/before.span) : 0, before.span ? after.angle-before.angle : 0)
   }
   canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = event => {
     if (!pointers.delete(event.pointerId) || pointers.size) return
+    const angle = Math.atan2(Math.sin(view.angle),Math.cos(view.angle))
+    if (view.angle && Math.abs(angle) < 0.05) {
+      orient(0)
+      clamp()
+    }
     moving = false
     if (event.type === 'pointerup' && tap && performance.now()-tap.time < 350) {
       if (lastTap && tap.time-lastTap.time < 350 && Math.hypot(lastTap.x-tap.x,lastTap.y-tap.y)<35) {
@@ -222,6 +267,7 @@ export function startMap(label, createOverlay) {
     redraw()
   }
   canvas.addEventListener('wheel', event => {
+    collapse()
     event.preventDefault()
     moving = true
     const delta = event.deltaY * (event.deltaMode ? 30 : 1)

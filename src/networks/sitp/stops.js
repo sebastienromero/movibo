@@ -6,13 +6,17 @@ import * as style from './config.js'
 function visibleCells(view, width, height, level, available) {
   const grid = 2 ** level
   const unit = grid / (512 * 2 ** view.zoom)
-  const halfWidth = (width / 2 + 12) * unit
-  const halfHeight = (height / 2 + 12) * unit
+  const halfWidth = (view.boundsWidth / 2 + 17) * unit
+  const halfHeight = (view.boundsHeight / 2 + 17) * unit
   const keys = []
   for (let column = Math.floor(view.x * grid - halfWidth); column <= view.x * grid + halfWidth; column++) {
     for (let row = Math.floor(view.y * grid - halfHeight); row <= view.y * grid + halfHeight; row++) {
       const key = column + '/' + row
-      if (available.has(key)) keys.push(key)
+      if (!available.has(key)) continue
+      const dx = (column+0.5-view.x*grid)/unit, dy = (row+0.5-view.y*grid)/unit
+      const margin = (Math.abs(view.c)+Math.abs(view.s))/(2*unit)+12
+      if (Math.abs(dx*view.c-dy*view.s)<=width/2+margin &&
+          Math.abs(dx*view.s+dy*view.c)<=height/2+margin) keys.push(key)
     }
   }
   return keys
@@ -137,8 +141,9 @@ export function createStops({ root, canvas, project, redraw, report }) {
   }
   // Construire les badges au toucher et garder la liste défilante pendant le déplacement.
   function showPopup(view, width, height, scale) {
-    const x = width/2 + (selected.x-view.x)*scale
-    const y = height/2 + (selected.y-view.y)*scale
+    const dx = (selected.x-view.x)*scale, dy = (selected.y-view.y)*scale
+    const x = width/2 + dx*view.c-dy*view.s
+    const y = height/2 + dx*view.s+dy*view.c
     if (x < 0 || y < 0 || x > width || y > height) return close()
     if (popup.hidden) {
       const records = details(selected.cell).filter(([lon, lat]) => lon + ',' + lat === selected.key)
@@ -203,8 +208,9 @@ export function createStops({ root, canvas, project, redraw, report }) {
     visible = []
     for (const key of visibleCells(view,width,height,12,pointKeys)) {
       for (const point of load('12/' + key + '.bin', readPoints)) {
-        const x = width/2 + (point.x-view.x)*scale
-        const y = height/2 + (point.y-view.y)*scale
+        const dx = (point.x-view.x)*scale, dy = (point.y-view.y)*scale
+        const x = width/2 + dx*view.c-dy*view.s
+        const y = height/2 + dx*view.s+dy*view.c
         if (x < -side || x > width+side || y < -side || y > height+side) continue
         context.drawImage(icon,x-side/2,y-side/2,side,side)
         visible.push({ point, x, y })

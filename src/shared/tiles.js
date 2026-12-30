@@ -22,15 +22,14 @@ function layoutLabels(context, tile, factor) {
         const y = line[1] * factor + dy / 2
         const width = context.measureText(name).width
         if (!district && Math.hypot(dx, dy) < width + 12) continue
-        const angle = Math.atan2(dy, dx)
-        const halfWidth = Math.abs(Math.cos(angle)) * width / 2 + 6
-        const halfHeight = Math.abs(Math.sin(angle)) * width / 2 + 7
+        const halfWidth = width / 2 + 6
+        const halfHeight = 7
         if (x < halfWidth || x + halfWidth > 4096 * factor ||
             y < halfHeight || y + halfHeight > 4096 * factor) continue
         if (occupied.some(box => Math.abs(box.x-x) < box.halfWidth+halfWidth &&
             Math.abs(box.y-y) < box.halfHeight+halfHeight)) continue
         occupied.push({ x, y, halfWidth, halfHeight, name, district,
-          angle: dx < 0 ? angle + Math.PI : angle, font: context.font })
+          font: context.font })
       }
     }
   }
@@ -39,24 +38,32 @@ function layoutLabels(context, tile, factor) {
   return occupied
 }
 
-// Réutiliser la disposition des noms dans tous les carrés de la même tuile.
-function labels(context, tile, factor, offsetX, offsetY, side) {
+// Les textes restent horizontaux, indépendamment des carrés de rues en cache.
+function labels(context, sources, view, width, height, scale) {
   context.textAlign = 'center'
   context.textBaseline = 'middle'
   context.lineWidth = 3
   context.strokeStyle = colors.land
-  for (const label of layoutLabels(context, tile, factor)) {
-    const { x, y, halfWidth, halfHeight, angle, name, font, district } = label
-    if (x + halfWidth < offsetX || x - halfWidth > offsetX + side ||
-        y + halfHeight < offsetY || y - halfHeight > offsetY + side) continue
-    context.save()
-    context.translate(x-offsetX, y-offsetY)
-    context.rotate(angle)
-    context.font = font
-    context.fillStyle = district ? '#333' : '#666'
-    context.strokeText(name, 0, 0)
-    context.fillText(name, 0, 0)
-    context.restore()
+  const occupied = []
+  for (const { names, column, line, count, factor } of sources.values()) {
+    const ratio = scale / count / 4096 / factor
+    for (const { x, y, halfWidth, name, font, district } of names) {
+      const dx = (column/count-view.x)*scale + x*ratio
+      const dy = (line/count-view.y)*scale + y*ratio
+      const left = dx*view.c-dy*view.s, top = dx*view.s+dy*view.c
+      if (Math.abs(left)>width/2+halfWidth || Math.abs(top)>height/2+8) continue
+      if (view.angle && occupied.some(box => Math.abs(box.left-left)<box.halfWidth+halfWidth &&
+          Math.abs(box.top-top)<14)) continue
+      if (view.angle) occupied.push({ left, top, halfWidth })
+      context.save()
+      context.translate(width/2+dx,height/2+dy)
+      context.rotate(-view.angle)
+      context.font = font
+      context.fillStyle = district ? '#333' : '#666'
+      context.strokeText(name, 0, 0)
+      context.fillText(name, 0, 0)
+      context.restore()
+    }
   }
 }
 
@@ -98,7 +105,7 @@ function rasterize(tile, zoom, side, density, subdivisions, column, row) {
     for (const line of lines) trace(line, factor)
     context.stroke()
   }
-  labels(context, tile, factor, offsetX, offsetY, side)
+
 
   // Même remplissage noir et même épaisseur que dans la carte d'origine.
   context.fillStyle = context.strokeStyle = '#000'
@@ -170,21 +177,28 @@ export function createRenderer(redraw, report, cycling) {
     const size = scale / 2 ** gridZoom
     const visible = []
     const started = performance.now()
-    for (let col = Math.floor(originX/size); col < (originX+width)/size; col++) {
-      for (let row = Math.floor(originY/size); row < (originY+height)/size; row++) {
+    const cx = view.x*scale, cy = view.y*scale
+    const margin = size*(Math.abs(view.c)+Math.abs(view.s))/2
+    for (let col = Math.floor((cx-view.boundsWidth/2)/size); col < (cx+view.boundsWidth/2)/size; col++) {
+      for (let row = Math.floor((cy-view.boundsHeight/2)/size); row < (cy+view.boundsHeight/2)/size; row++) {
+        const dx = (col+0.5)*size-cx, dy = (row+0.5)*size-cy
+        if (Math.abs(dx*view.c-dy*view.s)>width/2+margin ||
+            Math.abs(dx*view.s+dy*view.c)>height/2+margin) continue
         const column = Math.floor(col/subdivisions), line = Math.floor(row/subdivisions)
         const count = 2 ** sourceZoom
         if ((column+1)/count <= view.nw.x || column/count >= view.se.x ||
             (line+1)/count <= view.nw.y || line/count >= view.se.y) continue
         const key = [sourceZoom, column, line].join('/')
         const distance = Math.abs((col+0.5)*size-originX-width/2) + Math.abs((row+0.5)*size-originY-height/2)
-        visible.push({ key, col, row, distance })
+        visible.push({ key, col, row, distance, column, line, count })
       }
     }
     visible.sort((a,b) => a.distance-b.distance)
     let painted = false
     const ready = []
-    for (const {key, col, row} of visible) {
+    const sources = new Map()
+    const factor = side * subdivisions / 4096
+    for (const {key, col, row, column, line, count} of visible) {
       const id = [zoom, density, col, row].join('/')
       let square = squares.get(id)
       if (!square) {
@@ -195,12 +209,13 @@ export function createRenderer(redraw, report, cycling) {
           continue
         }
         const image = rasterize(tile, zoom, side, density, subdivisions, col%subdivisions, row%subdivisions)
-        square = { image, col, row, gridZoom }
+        square = { image, col, row, gridZoom, names: layoutLabels(context,tile,factor) }
         painted = true
       }
       squares.delete(id)
       squares.set(id, square)
       ready.push(square)
+      sources.set(key, { names: square.names, column, line, count, factor })
     }
     function draw(square) {
       const span = scale / 2 ** square.gridZoom
@@ -211,11 +226,12 @@ export function createRenderer(redraw, report, cycling) {
       context.drawImage(square.image,left/density,top/density,(right-left)/density,(bottom-top)/density)
     }
     context.fillStyle = colors.land
-    context.fillRect(0,0,width,height)
+    context.fillRect((width-view.boundsWidth)/2,(height-view.boundsHeight)/2,view.boundsWidth,view.boundsHeight)
     if (ready.length < visible.length) {
       for (const square of squares.values()) if (!ready.includes(square)) draw(square)
     }
     for (const square of ready) draw(square)
+    labels(context,sources,view,width,height,scale)
     while (squares.size > Math.max(16,visible.length+4)) {
       const oldest = squares.keys().next().value
       squares.get(oldest).image.width = 0

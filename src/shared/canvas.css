@@ -2,14 +2,22 @@
 .local-map { position: fixed; inset: 0; background: white; color: #23313b; font: 14px system-ui; }
 .local-map canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .local-map canvas:active { cursor: grabbing; }
-.local-map .controls { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: calc(32px + env(safe-area-inset-bottom)); }
+.local-map .controls { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: calc(44px + env(safe-area-inset-bottom)); }
 .local-map button { background: white; color: inherit; border: 0; cursor: pointer; box-shadow: 0 2px 10px #102e361f; }
 .local-map .controls button { display: block; width: 44px; height: 44px; font: 26px system-ui; }
 .local-map #zoom-in { border-radius: 8px 8px 0 0; }
-.local-map #reset { border-radius: 0 0 8px 8px; }
+.local-map #zoom-out { border-radius: 0 0 8px 8px; }
 .local-map #locate { margin-top: 12px; border-radius: 50%; }
 .local-map #locate[aria-pressed="true"] { background: #1261a0; color: white; }
-.local-map .credits { position: absolute; right: 0; bottom: env(safe-area-inset-bottom); background: #fffffff2; padding: 3px 6px; font-size: 11px; }
+.local-map .credits { position: absolute; right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom); background: #fffffff2; padding-left: 4px; font-size: 11px; }
 .local-map .credits a { color: inherit; }
 .local-map #gps-status:not(:empty), .local-map #tile-error { position: absolute; left: 68px; right: 12px; top: calc(12px + env(safe-area-inset-top)); background: white; padding: 10px; border-radius: 8px; }
 .local-map #tile-error { top: auto; bottom: 36px; left: 12px; right: 70px; }
+
+.local-map #compass { border-radius: 50%; margin-top: 12px; }
+.local-map #compass span { display: block; }
+.local-map #compass[hidden] { display: none; }
+.local-map .credits button { width: 36px; height: 36px; font: 18px system-ui; box-shadow: none; background: transparent; vertical-align: middle; }
+@media (pointer: coarse), (max-width: 600px) {
+  .local-map #zoom-in, .local-map #zoom-out { display: none; }
+}

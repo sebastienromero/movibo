@@ -47,3 +47,10 @@ pour lancer sur le telephone
 npm run dev -- --host
 
 Le terminal affiche l'adresse locale à ouvrir dans votre navigateur. Cette prévisualisation sert à vérifier la version générée ; elle ne publie pas le site sur Internet.
+
+### Essai de Rate Your Track
+
+Ouvrez `/bici.html?map=canvas` pour la carte neutre et `/bici.html` pour la version complète.
+Le sélecteur de critère et le bouton de notation de l’essai ouvrent la version complète.
+Le zoom 13 active le détail intégral des segments. Les deux niveaux conservent les identifiants de `public/data/bici-segments.js`.
+La prévisualisation statique ne fournit pas les API de notation.

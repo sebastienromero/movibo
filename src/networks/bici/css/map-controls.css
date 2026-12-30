@@ -75,7 +75,7 @@
 
 /* La bulle reprend le contour simple des contrôles de la carte. */
 .maplibregl-popup-content {
-    font-family: 'DM Sans', sans-serif !important;
+    font-family: system-ui !important;
     font-size: 15px !important;
     color: var(--text-primary) !important;
     background-color: var(--control-bg) !important;
@@ -176,7 +176,7 @@ html.dark-mode .segment-tooltip em {
     color: var(--text-primary);
     box-shadow: 0 -3px 24px #102e3621;
     --accent: #2058be;
-    font: 16px/1.45 'DM Sans', system-ui, sans-serif;
+    font: 16px/1.45 system-ui;
     font-variant-numeric: tabular-nums;
 }
 html.dark-mode #segment-reviews { --accent: #93c5fd; }

@@ -61,7 +61,7 @@ html {
 }
 
 body {
-    font-family: 'DM Sans', sans-serif;
+    font-family: system-ui;
     background-color: var(--bg-primary);
     color: var(--text-primary);
     line-height: 1.6;
@@ -138,7 +138,7 @@ main {
     border-radius: 12px;
     box-shadow: 0 4px 16px rgba(0,0,0,0.15);
     width: 300px;
-    font-family: 'DM Sans', sans-serif;
+    font-family: system-ui;
     opacity: 0;
     transform: translateX(-60px);
     transition: opacity 0.3s ease, transform 0.3s ease;

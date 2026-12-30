@@ -1,9 +1,6 @@
+// Carte de notation complète, chargée uniquement hors de la prévisualisation Canvas.
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import './css/main.css'
-import './css/notation.css'
-import './css/map-controls.css'
-import './css/mobile-responsive.css'
 import {createRating, getSegmentAverages, getApprovedSegmentComments} from './client.js'
 
 /**
@@ -242,16 +239,12 @@ const translations = {
             });
         }
 
-        document.addEventListener('DOMContentLoaded', applySpanishTexts);
+
 
 // js/rating-state-map.js
 // Rôle : État de la notation, carte MapLibre et infobulles.
 // Variables globales
 let mapExistantes = null;
-
-// === VÉRIFICATION CHARGEMENT DES FICHIERS ===
-console.log('🔍 Vérification des fichiers chargés...');
-console.log('pistesLineStrings:', typeof pistesLineStrings !== 'undefined' ? `✅ ${pistesLineStrings.features.length} segments (rate-your-track)` : '❌ NON CHARGÉ');
 
 // Système rate_your_track : portions de pistes notées par proximité
 let portionRatings = JSON.parse(localStorage.getItem('portionRatings') || '{}');
@@ -1670,7 +1663,13 @@ function toggleFullscreen() {
 
 // js/page-init.js
 // Rôle : Chargement des avis et initialisation du panneau.
-document.addEventListener('DOMContentLoaded', async function() {
+// Le module est chargé en parallèle des segments. Attendre les deux avant de démarrer.
+export async function startRatings(view, openPanel) {
+    applySpanishTexts();
+    const selector = document.getElementById('view-selector');
+    if (Array.from(selector.options).some(option => option.value === view)) currentView = view;
+    selector.value = currentView;
+    selector.onchange = changeView;
     initCriteriaHelp();
 
     if (typeof maplibregl === 'undefined') {
@@ -1758,7 +1757,8 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     // Initialiser le panneau flottant hamburger
     initFloatingPanel();
-});
+    if (openPanel) document.getElementById('floating-panel-btn').click();
+}
 
 // Ouvre l’aide du critère choisi et ferme la bulle au toucher extérieur.
 function initCriteriaHelp() {

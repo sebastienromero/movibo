@@ -1,4 +1,4 @@
-// Prépare un fond commun et trois couches indépendantes avant le démarrage de Vite.
+// Prépare un fond commun et quatre couches indépendantes avant le démarrage de Vite.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { AREA, tilesOf, simplify, write, downloadStreets } from './streets.mjs'
@@ -172,3 +172,48 @@ function prepareTransmilenio() {
   writeFileSync('data-source/transmilenio.json', JSON.stringify({ network, cells:[...cells.keys()], paths }))
 }
 prepareTransmilenio()
+
+// Rate Your Track : lire les données locales sans exécuter le fichier JavaScript.
+function prepareRatingTracks() {
+  const source = readFileSync('public/data/bici-segments.js','utf8')
+  const { features } = JSON.parse(source.replace(/^\s*const pistesLineStrings\s*=\s*/, '').replace(/;\s*$/, ''))
+  const cells = new Map()
+  const unit = 2 ** 32
+  for (const { id, geometry } of features) {
+    if (!Number.isInteger(id) || geometry.type !== 'LineString') throw Error('Segment incorrect : ' + id)
+    const points = geometry.coordinates.flatMap(pair => project(pair).map(v => Math.round(v*unit)))
+    // Garder chaque segment entier aux frontières. Le niveau détaillé conserve tous ses points.
+    for (const level of [12,14]) {
+      const side = unit / 2 ** level
+      const line = level === 12 ? simplify(points,256) : points
+      let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity
+      for (let i=0; i<line.length; i+=2) {
+        const column = Math.floor(line[i]/side), row = Math.floor(line[i+1]/side)
+        left = Math.min(left,column)
+        right = Math.max(right,column)
+        top = Math.min(top,row)
+        bottom = Math.max(bottom,row)
+      }
+      for (let column=left; column<=right; column++) {
+        for (let row=top; row<=bottom; row++) {
+          const key = [level,column,row].join('/')
+          if (!cells.has(key)) cells.set(key,[])
+          // En vue d’ensemble, 16 bits par coordonnée locale suffisent (environ 60 cm).
+          const coords = level === 12 ? line.map((v,i) =>
+            Math.round((v - (i%2 ? row : column)*side)/64)) : line
+          cells.get(key).push(id,line.length/2,...coords)
+        }
+      }
+    }
+  }
+  // Un identifiant, un nombre de sommets et les paires de coordonnées pour chaque tracé.
+  const trackVersion = version('bici-2'+source)
+  for (const [key,values] of cells) {
+    const Type = key.startsWith('12/') ? Int16Array : Int32Array
+    const packed = Type.from(values)
+    if (packed.some((v,i) => v !== values[i])) throw Error('Valeur hors limites : '+key)
+    save(output+'/'+trackVersion,key+'.bin',Buffer.from(packed.buffer))
+  }
+  writeFileSync('data-source/bici-index.json',JSON.stringify({ trackVersion,keys:[...cells.keys()] }))
+}
+prepareRatingTracks()

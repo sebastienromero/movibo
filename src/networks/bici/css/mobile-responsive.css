@@ -257,3 +257,16 @@ body {
     }
 
 }
+
+/* Laisser le bouton de notation accessible même lorsque les crédits occupent deux lignes. */
+@media (max-width: 369px) {
+    #carte-existantes .local-map .credits {
+        display: flex;
+        align-items: center;
+        max-width: calc(100% - 68px - env(safe-area-inset-right));
+        text-align: right;
+    }
+    #carte-existantes .credits a { white-space: nowrap; }
+    #carte-existantes .credits button { flex: none; }
+    #carte-existantes .local-map .controls { bottom: calc(48px + env(safe-area-inset-bottom)); }
+}

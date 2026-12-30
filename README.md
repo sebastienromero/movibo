@@ -53,6 +53,9 @@ Le terminal affiche l'adresse locale à ouvrir dans votre navigateur. Cette pré
 Ouvrez `/bici.html?map=canvas` pour la carte neutre et `/bici.html` pour la version complète.
 Le sélecteur affiche les notes sur Canvas. Pour ouvrir directement la sécurité, utilisez `/bici.html?map=canvas&view=security`.
 La vue neutre ne demande aucune note. Touchez une piste en vue notée pour voir sa fiche et ses commentaires approuvés.
-Seul le formulaire de notation ouvre la version complète.
+Le bouton « Calificar tu recorrido » charge le formulaire sur Canvas. Le tracé reste local.
+À l’envoi, la recherche utilise les tuiles détaillées à proximité du parcours, avec une tolérance de 80 m.
+Seuls les identifiants des pistes, les critères et le commentaire sont envoyés pour modération.
+En cas d’échec, garder la page ouverte pour retrouver le brouillon.
 Le zoom 13 active le détail intégral des segments. Les deux niveaux conservent les identifiants de `public/data/bici-segments.js`.
 Pour les avis, le serveur local relaie les requêtes vers le port 8794. Voir [la configuration locale](server/bici/README.md).

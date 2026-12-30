@@ -78,7 +78,7 @@ function nearest(tiles,x,y,radius) {
 
 // Réutiliser le tracé lors des gestes, sans conserver tout le réseau en mémoire.
 function createTracks({ root, redraw, report, panUp }, selector) {
-  let averages, pending, selected, screen
+  let averages, pending, selected, screen, drawing
   let colors = new Map()
   const neutral = () => selector.value === 'neutre'
   const close = bindReviews(() => {
@@ -129,6 +129,7 @@ function createTracks({ root, redraw, report, panUp }, selector) {
 
   // Revenir au repère de la carte avant de chercher la piste sous le doigt.
   function select(x,y) {
+    if (drawing?.select(x,y,screen)) return
     if (!screen || neutral() || (!averages && !pending)) return
     const { tiles, c, s, width, height } = screen
     const dx = x-width/2, dy = y-height/2
@@ -145,6 +146,39 @@ function createTracks({ root, redraw, report, panUp }, selector) {
 
   const cache = new Map()
   const failed = new Set()
+  // Partager entre affichage et notation les téléchargements en cours.
+  const requests = new Map()
+  async function read(key) {
+    if (cache.get(key)) return cache.get(key)
+    if (requests.has(key)) return requests.get(key)
+    const [,column,row] = key.split('/').map(Number)
+    const promise = download(key,column,row,unit/2**14)
+    requests.set(key,promise)
+    try { return await promise } finally { requests.delete(key) }
+  }
+  async function download(key,column,row,side) {
+    const response = await fetch('/map-tiles/'+index.trackVersion+'/'+key+'.bin',{cache:'force-cache'})
+    if (!response.ok) throw Error(response.status)
+    return decode(await response.arrayBuffer(),column,row,side)
+  }
+
+  // Différer le formulaire et la recherche spatiale jusqu’au premier tracé.
+  const panelButton = document.getElementById('floating-panel-btn')
+  panelButton.onclick = async () => {
+    if (panelButton.disabled) return
+    panelButton.disabled = true
+    try {
+      const { createDrawing } = await import('./drawing.js')
+      drawing = createDrawing({root,redraw,close,available,read,aliases:index.aliases})
+      panelButton.onclick = null
+    } catch {
+      alert('No se pudo abrir el formulario. Inténtalo de nuevo.')
+    } finally {
+      panelButton.disabled = false
+    }
+    if (drawing) panelButton.click()
+  }
+
   function load(key,column,row,side) {
     if (cache.has(key)) {
       const path = cache.get(key)
@@ -154,13 +188,9 @@ function createTracks({ root, redraw, report, panUp }, selector) {
     }
     if (failed.has(key)) return
     cache.set(key,null)
-    fetch('/map-tiles/'+index.trackVersion+'/'+key+'.bin',{ cache:'force-cache' })
-      .then(response => {
-        if (!response.ok) throw Error(response.status)
-        return response.arrayBuffer()
-      })
-      .then(buffer => {
-        cache.set(key,decode(buffer,column,row,side))
+    const request = key.startsWith('14/') ? read(key) : download(key,column,row,side)
+    request.then(tile => {
+        cache.set(key,tile)
         redraw()
       })
       .catch(() => {
@@ -219,9 +249,10 @@ function createTracks({ root, redraw, report, panUp }, selector) {
         ctx.restore()
       }
     }
-    screen = { tiles, c:view.c, s:view.s, width, height }
+    screen = { tiles, c:view.c, s:view.s, width, height, centerX, centerY, scale }
     if (selected) highlight(ctx,tiles,selected)
     ctx.restore()
+    drawing?.draw(ctx,screen)
     while (cache.size>Math.max(16,visible)) cache.delete(cache.keys().next().value)
   }
   changeView()

@@ -294,3 +294,25 @@
         user-select: none;
     }
 }
+
+/* Le moteur Canvas place chaque marqueur par rapport au coin supérieur gauche. */
+.local-map button.rating-route-marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 3px solid #2563eb;
+    background: white;
+}
+.local-map button.rating-route-marker:hover { border-color: #dc2626; }
+#carte-existantes .local-map { overflow: hidden; }
+
+/* Pendant le tracé sur téléphone, garder le GPS et la boussole au-dessus du panneau. */
+@media (max-width: 768px) {
+    #carte-existantes .drawing .controls {
+        top: calc(56px + env(safe-area-inset-top));
+        bottom: auto;
+    }
+    #carte-existantes .drawing .credits {
+        bottom: calc(138px + env(safe-area-inset-bottom));
+    }
+}

@@ -6,7 +6,6 @@ import './css/mobile-responsive.css'
 
 const params = new URLSearchParams(location.search)
 const selector = document.getElementById('view-selector')
-const panel = document.getElementById('floating-panel-btn')
 
 // Le fichier historique déclare pistesLineStrings dans un script classique.
 function loadSegments() {
@@ -19,13 +18,12 @@ function loadSegments() {
   })
 }
 
-// La saisie seule nécessite encore le moteur de la carte complète.
+// Charger uniquement le moteur choisi.
 async function start() {
   if (params.get('map') === 'canvas') {
     const { startPreview } = await import('./preview.js')
     selector.value = params.get('view') || 'neutre'
     if (!selector.value) selector.value = 'neutre'
-    panel.onclick = () => { location.href = '?panel=1&view=' + selector.value }
     startPreview(selector)
   } else {
     const [ratings] = await Promise.all([import('./main.js'),loadSegments()])

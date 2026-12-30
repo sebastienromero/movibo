@@ -10,3 +10,5 @@ data-source/
 .wrangler/
 .dev.vars
 server/bici/private/
+
+/public/cycling-tiles/

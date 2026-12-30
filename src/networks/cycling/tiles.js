@@ -1,0 +1,220 @@
+// Dessine les rues et le réseau cyclable une seule fois par carré et niveau de zoom.
+import version from '../../../data-source/cycling-version.json'
+import { decode } from './decode.js'
+
+const colors = { land: '#fff', green: '#e6f1de', water: '#bcd9ec', road: '#dcdcdc' }
+const widths = { minor: [0.3, 10], tertiary: [0.8, 16], secondary: [0.8, 16],
+  primary: [1.5, 20], trunk: [1.5, 20], motorway: [1.5, 20] }
+
+// Place d'abord les quartiers, puis les rues suffisamment longues, sans empiler les noms.
+function layoutLabels(context, tile, factor) {
+  if (tile.labelScale === factor) return tile.labels
+  const occupied = []
+  for (const layer of ['place', 'transportation_name']) {
+    const district = layer === 'place'
+    context.font = district ? 'bold 12px system-ui' : '11px system-ui'
+    for (const { name, lines } of tile[layer] || []) {
+      for (const line of lines) {
+        const last = line.length - 2
+        const dx = (line[last] - line[0]) * factor
+        const dy = (line[last + 1] - line[1]) * factor
+        const x = line[0] * factor + dx / 2
+        const y = line[1] * factor + dy / 2
+        const width = context.measureText(name).width
+        if (!district && Math.hypot(dx, dy) < width + 12) continue
+        const angle = Math.atan2(dy, dx)
+        const halfWidth = Math.abs(Math.cos(angle)) * width / 2 + 6
+        const halfHeight = Math.abs(Math.sin(angle)) * width / 2 + 7
+        if (x < halfWidth || x + halfWidth > 4096 * factor ||
+            y < halfHeight || y + halfHeight > 4096 * factor) continue
+        if (occupied.some(box => Math.abs(box.x-x) < box.halfWidth+halfWidth &&
+            Math.abs(box.y-y) < box.halfHeight+halfHeight)) continue
+        occupied.push({ x, y, halfWidth, halfHeight, name, district,
+          angle: dx < 0 ? angle + Math.PI : angle, font: context.font })
+      }
+    }
+  }
+  tile.labelScale = factor
+  tile.labels = occupied
+  return occupied
+}
+
+// Réutiliser la disposition des noms dans tous les carrés de la même tuile.
+function labels(context, tile, factor, offsetX, offsetY, side) {
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.lineWidth = 3
+  context.strokeStyle = colors.land
+  for (const label of layoutLabels(context, tile, factor)) {
+    const { x, y, halfWidth, halfHeight, angle, name, font, district } = label
+    if (x + halfWidth < offsetX || x - halfWidth > offsetX + side ||
+        y + halfHeight < offsetY || y - halfHeight > offsetY + side) continue
+    context.save()
+    context.translate(x-offsetX, y-offsetY)
+    context.rotate(angle)
+    context.font = font
+    context.fillStyle = district ? '#333' : '#666'
+    context.strokeText(name, 0, 0)
+    context.fillText(name, 0, 0)
+    context.restore()
+  }
+}
+
+// Au zoom rapproché on ne dessine que la partie visible de la tuile de niveau 14.
+function rasterize(tile, zoom, side, density, subdivisions, column, row) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = Math.round(side * density)
+  const context = canvas.getContext('2d')
+  context.scale(canvas.width / side, canvas.height / side)
+  context.fillStyle = colors.land
+  context.fillRect(0, 0, side, side)
+  context.lineJoin = context.lineCap = 'round'
+  const offsetX = column * side
+  const offsetY = row * side
+  const factor = side * subdivisions / 4096
+
+  // Un même polygone peut couvrir plusieurs carrés. Le canevas découpe ses bords.
+  function trace(points, scale) {
+    const box = points.bounds
+    if (box.right * scale < offsetX - 25 || box.bottom * scale < offsetY - 25 ||
+        box.left * scale > offsetX + side + 25 || box.top * scale > offsetY + side + 25) return
+    context.moveTo(points[0]*scale-offsetX, points[1]*scale-offsetY)
+    for (let index = 2; index < points.length; index += 2)
+      context.lineTo(points[index]*scale-offsetX, points[index+1]*scale-offsetY)
+  }
+  for (const layer of ['landcover', 'water']) {
+    context.fillStyle = layer === 'water' ? colors.water : colors.green
+    for (const { lines } of tile[layer] || []) {
+      context.beginPath()
+      for (const ring of lines) trace(ring, factor)
+      context.fill('evenodd')
+    }
+  }
+  context.strokeStyle = colors.road
+  for (const { name, lines } of tile.transportation || []) {
+    const [thin, wide] = widths[name] || widths.minor
+    context.lineWidth = Math.max(0.3, thin + (wide-thin)*(1.5**(zoom-11)-1)/(1.5**6-1))
+    context.beginPath()
+    for (const line of lines) trace(line, factor)
+    context.stroke()
+  }
+  labels(context, tile, factor, offsetX, offsetY, side)
+
+  // Même remplissage noir et même épaisseur que dans la carte d'origine.
+  context.fillStyle = context.strokeStyle = '#000'
+  context.lineWidth = Math.max(2.5, 3.5 - (zoom-9)/3)
+  for (const { lines } of tile.cycling || []) {
+    context.beginPath()
+    for (const ring of lines) trace(ring, zoom >= 14 ? factor / 16 : factor)
+    context.fill('evenodd')
+    context.stroke()
+  }
+  return canvas
+}
+
+// Deux caches bornés : géométrie décodée et petits carrés déjà dessinés.
+export function createRenderer(redraw, report) {
+  const tiles = new Map()
+  const squares = new Map()
+  let previousZoom
+  const failures = new Set()
+  function load(key) {
+    if (tiles.has(key)) {
+      const tile = tiles.get(key)
+      tiles.delete(key)
+      tiles.set(key, tile)
+      return tile
+    }
+    if (failures.has(key)) return
+    tiles.set(key, null)
+    fetch('/cycling-tiles/' + version + '/' + key + '.bin')
+      .then(response => {
+        if (!response.ok) throw Error(key)
+        return response.arrayBuffer()
+      })
+      .then(bytes => {
+        tiles.set(key, decode(bytes))
+        if (tiles.size > 32) tiles.delete(tiles.keys().next().value)
+        redraw()
+      })
+      .catch(() => {
+        failures.add(key)
+        tiles.delete(key)
+        report('No se pudo cargar una parte del mapa. Toca para reintentar.')
+      })
+  }
+  function retry() {
+    failures.clear()
+    report('')
+    redraw()
+  }
+  window.addEventListener('online', retry)
+  document.getElementById("tile-error").onclick = retry
+
+  // Pendant un geste, étirer les carrés existants avant de recalculer le détail.
+  return function render(context, view, width, height, density, moving) {
+    if (!moving || previousZoom === undefined || Math.abs(previousZoom - view.zoom) > 0.8)
+      previousZoom = view.zoom
+    const zoom = previousZoom
+    const gridZoom = Math.floor(zoom) + 1
+    const sourceZoom = Math.min(gridZoom - 1, 14)
+    const subdivisions = 2 ** (gridZoom - sourceZoom)
+    const side = 512 * 2 ** (zoom - gridZoom)
+    const scale = 512 * 2 ** view.zoom
+    const originX = view.x * scale - width / 2, originY = view.y * scale - height / 2
+    const size = scale / 2 ** gridZoom
+    const visible = []
+    const started = performance.now()
+    for (let col = Math.floor(originX/size); col < (originX+width)/size; col++) {
+      for (let row = Math.floor(originY/size); row < (originY+height)/size; row++) {
+        const column = Math.floor(col/subdivisions), line = Math.floor(row/subdivisions)
+        const count = 2 ** sourceZoom
+        if ((column+1)/count <= view.nw.x || column/count >= view.se.x ||
+            (line+1)/count <= view.nw.y || line/count >= view.se.y) continue
+        const key = [sourceZoom, column, line].join('/')
+        const distance = Math.abs((col+0.5)*size-originX-width/2) + Math.abs((row+0.5)*size-originY-height/2)
+        visible.push({ key, col, row, distance })
+      }
+    }
+    visible.sort((a,b) => a.distance-b.distance)
+    let painted = false
+    const ready = []
+    for (const {key, col, row} of visible) {
+      const id = [zoom, density, col, row].join('/')
+      let square = squares.get(id)
+      if (!square) {
+        const tile = load(key)
+        if (!tile) continue
+        if (performance.now()-started > (moving ? 6 : 16) && painted) {
+          redraw()
+          continue
+        }
+        const image = rasterize(tile, zoom, side, density, subdivisions, col%subdivisions, row%subdivisions)
+        square = { image, col, row, gridZoom }
+        painted = true
+      }
+      squares.delete(id)
+      squares.set(id, square)
+      ready.push(square)
+    }
+    function draw(square) {
+      const span = scale / 2 ** square.gridZoom
+      const left = Math.round((span*square.col-originX)*density)
+      const top = Math.round((span*square.row-originY)*density)
+      const right = Math.round((span*(square.col+1)-originX)*density)
+      const bottom = Math.round((span*(square.row+1)-originY)*density)
+      context.drawImage(square.image,left/density,top/density,(right-left)/density,(bottom-top)/density)
+    }
+    context.fillStyle = colors.land
+    context.fillRect(0,0,width,height)
+    if (ready.length < visible.length) {
+      for (const square of squares.values()) if (!ready.includes(square)) draw(square)
+    }
+    for (const square of ready) draw(square)
+    while (squares.size > Math.max(16,visible.length+4)) {
+      const oldest = squares.keys().next().value
+      squares.get(oldest).image.width = 0
+      squares.delete(oldest)
+    }
+  }
+}

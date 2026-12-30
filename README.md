@@ -24,6 +24,12 @@ npm run dev
 
 Cette commande démarre un serveur local. Ouvrez dans votre navigateur l'adresse affichée dans le terminal. Le serveur facilite les essais pendant que vous modifiez le code ; il ne crée pas les fichiers de production.
 
+### Essai de la carte Red ciclorrutas
+
+Ouvrez `/pistes.html` pour Canvas ou `/pistes.html?map=original` pour comparer avec MapLibre. Le GPS nécessite HTTPS ou localhost. La carte Canvas reste orientée au nord.
+
+Avec Node.js 22 ou plus récent, `npm run dev` et `npm run build` préparent les tuiles locales. La première préparation télécharge le fond régional OpenFreeMap si le cache `data-source/streets` est absent. Les suivantes réutilisent ces données. Pour renouveler le fond, lancez `npm run tiles -- --refresh`. Les pistes proviennent de `public/data/Ciclorruta.geojson`. Les tuiles générées dans `public/cycling-tiles` sont versionnées par contenu et exclues de Git.
+
 ### Créer la version de production
 
 ```bash

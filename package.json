@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "tiles": "node scripts/build-cycling.mjs",
+    "prebuild": "npm run tiles",
+    "predev": "npm run tiles"
   },
   "dependencies": {
     "maplibre-gl": "^5.7.3"
